@@ -47,12 +47,13 @@ Scroll progress (0→1) is tuned to the video's scenes:
 | -------- | ------------------------------ | -------------------- |
 | 0.00     | Night facade, neon, shutter    | Hero (CTAs)          |
 | 0.14     | Threshold — lights flick on    | About statement      |
-| 0.22     | Workshop aisle                 | Maintenance card     |
-| 0.33     | Engine bay (Lexus on lift)     | Engine card          |
-| 0.45     | Classic Porsche 930            | Restoration card     |
-| 0.60     | Paint booth reveal             | Paint card           |
-| 0.75     | Finished car exits the bay     | Wraps & Finishing    |
-| 0.91     | Neon finale                    | Final CTA            |
+| 0.215    | Workshop aisle                 | Maintenance card     |
+| 0.325    | Engine bay (Lexus on lift)     | Engine card          |
+| 0.44     | Classic Porsche 930, part 1    | Restoration card     |
+| 0.515    | Classic Porsche 930, part 2    | Wraps & Finishing    |
+| 0.595    | Paint booth reveal             | Paint card           |
+| 0.71     | Finished car in the booth      | — (video only)       |
+| 0.90     | Neon finale                    | Final CTA            |
 | 1.00     | —                              | Footer               |
 
 Card positions/phases live in `src/data/services.ts`.
@@ -72,5 +73,7 @@ Or import the repo at vercel.com — zero extra settings needed.
 ## Before launch
 
 - [ ] Replace placeholder contact details in `src/config/site.ts` **and** `index.html`
+- [ ] Set `whatsappHref` to the real `https://wa.me/…` link — until then the booking
+      buttons fall back to scrolling to the contact section (footer button dials)
 - [ ] Update `siteUrl` / canonical / OG URLs to the real domain
 - [ ] Drop a real `og-image.jpg` (1200×630) into `public/`

@@ -1,4 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap');
+/* Webfonts are linked from index.html, not @imported here: an @import is only
+   discovered after this stylesheet has downloaded and parsed, which chains two
+   render-blocking requests end to end. */
 @import "tailwindcss";
 
 @theme {
@@ -29,6 +31,8 @@ html { scroll-behavior: auto; height: auto; overflow-y: scroll; }
    is 420vh and html is overflow-y:scroll, so a stray wheel or arrow key during load
    would jump the video while the loader is still up. Toggled by the loader. */
 html.is-loading { overflow: hidden; }
+/* Same lock while the mobile menu covers the page — see Navbar. */
+html.menu-open { overflow: hidden; }
 body {
   background: #080808;
   color: #f5f5f0;
@@ -96,215 +100,6 @@ html {
   transition: opacity 0.7s ease;
   overflow: hidden;
 }
-.loader-done { opacity: 0; pointer-events: none; }
-
-.loader-gridlines {
-  position: absolute;
-  inset: -80px;
-  background-image:
-    linear-gradient(rgba(245, 245, 240, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(245, 245, 240, 0.05) 1px, transparent 1px);
-  background-size: 44px 44px;
-  animation: grid-drift 60s linear infinite;
-  pointer-events: none;
-}
-@keyframes grid-drift {
-  to { transform: translate(44px, 44px); }
-}
-
-.loader-gauge { position: relative; }
-.loader-gauge-anchor { position: relative; }
-.gauge-label {
-  font-family: 'IBM Plex Sans', system-ui, sans-serif;
-  font-size: 9px;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: rgba(245, 245, 240, 0.4);
-  text-align: center;
-  margin-top: -14px;
-}
-
-/* Needle idle jitter — the engine is running */
-.gauge-needle-idle {
-  transform-box: view-box;
-  transform-origin: 100px 104px;
-  animation: needle-idle 0.9s ease-in-out infinite alternate;
-}
-@keyframes needle-idle {
-  from { transform: rotate(-1.2deg); }
-  to { transform: rotate(1.2deg); }
-}
-
-/* Crank stutter — gauge light flickers while the starter struggles */
-.loader.cranking .loader-gauge {
-  animation: gauge-flicker 0.16s steps(2) infinite;
-}
-@keyframes gauge-flicker {
-  0% { opacity: 1; }
-  50% { opacity: 0.8; }
-  100% { opacity: 1; }
-}
-
-/* Ignition shake */
-.loader.shaking { animation: loader-shake 0.32s linear both; }
-@keyframes loader-shake {
-  0%, 100% { transform: translate(0, 0); }
-  15% { transform: translate(3px, -2px); }
-  30% { transform: translate(-3px, 2px); }
-  45% { transform: translate(2px, 2px); }
-  60% { transform: translate(-2px, -1px); }
-  80% { transform: translate(1px, 1px); }
-}
-
-/* Spark burst at the needle tip */
-.spark-burst {
-  position: absolute;
-  left: 86%;
-  top: 72%;
-  pointer-events: none;
-  z-index: 6;
-}
-.spark {
-  position: absolute;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: #f59e0b;
-  box-shadow: 0 0 6px rgba(245, 158, 11, 0.9);
-}
-.spark-white {
-  background: #fff;
-  box-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
-}
-
-/* Loader body column */
-.loader-body {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-}
-
-/* ECU boot log */
-.boot-log {
-  position: absolute;
-  right: max(6%, 48px);
-  top: 50%;
-  transform: translateY(-50%);
-  display: none;
-}
-@media (min-width: 1000px) {
-  .boot-log { display: block; }
-}
-.boot-log .boot-line {
-  display: block;
-  font-family: 'Departure Mono', 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', Menlo, monospace;
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  color: rgba(245, 245, 240, 0.5);
-  padding: 3.5px 0;
-  white-space: pre;
-}
-
-/* Shutter slats over the wordmark */
-.loader-shutter { position: relative; padding: 6px 10px; }
-.loader-wordmark {
-  position: relative;
-  font-family: 'Rajdhani', sans-serif;
-  font-weight: 700;
-  font-size: clamp(20px, 3.4vw, 30px);
-  letter-spacing: 0.3em;
-  color: #f5f5f0;
-  text-indent: 0.3em;
-  white-space: nowrap;
-}
-.loader-slats {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-.loader-slat {
-  position: absolute;
-  left: 0;
-  right: 0;
-  background: #0d0d0d;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.045);
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
-}
-.loader-slat.slat-open {
-  transform: translateY(-130%);
-  opacity: 0;
-}
-
-.loader-readout {
-  display: flex;
-  align-items: baseline;
-  gap: 3px;
-  color: #f59e0b;
-}
-.loader-odo { font-size: 15px; }
-.loader-odo-unit {
-  font-family: 'IBM Plex Sans', system-ui, sans-serif;
-  font-size: 11px;
-  color: rgba(245, 158, 11, 0.7);
-}
-
-.loader-bar {
-  width: 230px;
-  height: 2px;
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 1px;
-  overflow: hidden;
-}
-.loader-fill {
-  position: relative;
-  height: 100%;
-  background: #f59e0b;
-  border-radius: 1px;
-  transition: width 0.25s ease;
-  overflow: hidden;
-}
-.loader-fill::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.7) 50%, transparent 70%);
-  background-size: 200% 100%;
-  animation: shiny-sweep 1.6s linear infinite;
-}
-.loader-status {
-  font-family: 'IBM Plex Sans', system-ui, sans-serif;
-  font-size: 10px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: rgba(245, 245, 240, 0.35);
-  min-height: 14px;
-}
-.flicker-in { display: inline-block; animation: flicker-in 0.55s steps(1) both; }
-@keyframes flicker-in {
-  0% { opacity: 0; }
-  12% { opacity: 1; }
-  22% { opacity: 0.2; }
-  36% { opacity: 1; }
-  48% { opacity: 0.4; }
-  62%, 100% { opacity: 1; }
-}
-
-.ignite-flash {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  pointer-events: none;
-  background: radial-gradient(circle at 50% 55%, rgba(255, 255, 255, 0.95), rgba(255, 200, 80, 0.35) 32%, transparent 68%);
-  animation: ignite-flash 0.5s ease-out both;
-}
-@keyframes ignite-flash {
-  0% { opacity: 0; transform: scale(0.6); }
-  16% { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: scale(1.55); }
-}
-
 /* ── Shared overlay pieces ────────────────────────────── */
 .overlay-kicker {
   font-family: 'IBM Plex Sans', system-ui, sans-serif;
@@ -401,6 +196,10 @@ html {
   text-transform: uppercase;
   color: rgba(245, 245, 240, 0.75);
   text-shadow: 0 1px 12px rgba(0, 0, 0, 0.8);
+  /* On a phone the line wraps; balanced, it breaks into two even halves
+     instead of leaving "2026" alone on the second line. */
+  text-align: center;
+  text-wrap: balance;
 }
 .hero-overlay .hero-actions { pointer-events: auto; }
 
@@ -663,6 +462,17 @@ html {
   text-wrap: balance;
 }
 .final-cta .hero-actions { pointer-events: auto; }
+/* Soft scrim behind the block. The finale frame has the lit neon sign right
+   where the headline lands, and cream type on glowing tube is unreadable —
+   worst on a phone, where the footer pushes the block up onto the sign. */
+.final-cta::before {
+  content: '';
+  position: absolute;
+  inset: -48px 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 62% 60% at 50% 50%, rgba(5, 5, 5, 0.72), rgba(5, 5, 5, 0.42) 55%, rgba(5, 5, 5, 0) 100%);
+}
 
 /* ── Guided run (autoplay) ────────────────────────────── */
 /* The pause control WCAG 2.2.2 requires: auto-moving content that runs
@@ -903,7 +713,7 @@ html {
 }
 .nav-takeover-link .telltale-icon { color: #f59e0b; display: inline-flex; }
 .nav-takeover-label { letter-spacing: 0.12em; }
-.nav-takeover-cta { color: #f59e0b; }
+.nav-takeover-cta { color: #f59e0b; text-decoration: none; }
 .nav-takeover-foot {
   margin-top: 28px;
   font-family: 'IBM Plex Sans', system-ui, sans-serif;
@@ -967,6 +777,32 @@ html {
   transition: background 0.2s, box-shadow 0.2s, inset 0.2s;
 }
 .rail-dot:hover::after { background: rgba(255, 255, 255, 0.7); inset: 5px; }
+/* Name of the stop, to the left of its dot. The dots were anonymous — the only
+   way to learn where one went was to wait for the browser's native tooltip. */
+.rail-dot::before {
+  content: attr(data-label);
+  position: absolute;
+  right: 26px;
+  top: 50%;
+  transform: translateY(-50%) translateX(4px);
+  padding: 4px 9px;
+  border-radius: 3px;
+  background: rgba(8, 8, 8, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(245, 245, 240, 0.9);
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.rail-dot:hover::before,
+.rail-dot:focus-visible::before {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
 .rail-dot-active::after {
   background: #f59e0b;
   inset: 4px;
@@ -1060,6 +896,7 @@ html {
   color: rgba(255, 255, 255, 0.58);
   line-height: 1.8;
 }
+.footer-list { list-style: none; }
 .footer-link {
   color: rgba(255, 255, 255, 0.58);
   text-decoration: none;
@@ -1078,6 +915,13 @@ html {
   gap: 8px;
 }
 .footer-socials { display: flex; gap: 20px; }
+/* These two had no size of their own and fell back to 16px body text, a third
+   larger than everything else in the footer. */
+.footer-socials .footer-link {
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: clamp(12px, 1.15vw, 13px);
+  line-height: 1.8;
+}
 
 /* ── Responsive visibility helpers ────────────────────── */
 .hidden-mobile { display: flex !important; }
@@ -1292,10 +1136,8 @@ html {
   .bounce-arrow-svg { animation: none; }
   .hero-inner { transition: none; opacity: 1; transform: none; }
   .loader { transition: none; }
-  .loader-letter { animation: none; }
   .shiny-text { animation: none; }
   .star-border-beam { animation: none; opacity: 0.45; }
-  .loader-fill::after { animation: none; }
   .border-beam-orbit { animation: none; opacity: 0.35; }
   .magnet { transition: none; }
   .service-card { will-change: auto; }
@@ -1306,19 +1148,12 @@ html {
      were still getting the kick. */
   .navbar-kicked .navbar-logo svg { animation: none; }
   .odo-strip { transition: none; }
-  .flicker-in { animation: none; }
-  .loader-gridlines { animation: none; }
+  .rail-dot::before { transition: none; }
   /* The footer hand-off should be a cut, not a fade */
   .final-cta { transition: none; }
   .sound-toggle,
   .sound-toggle[data-hidden='true'] { transition: none; }
-  .loader-slat { transition: none; }
-  .ignite-flash { display: none; }
   .nav-pip { transition: none; }
-  .gauge-needle-idle { animation: none; }
-  .loader.cranking .loader-gauge { animation: none; }
-  .loader.shaking { animation: none; }
-  .spark-burst { display: none; }
 }
 
 /* ── Engine loader shell ───────────────────────────────────────────

@@ -3,3 +3,5 @@ dist
 .qa-shots
 *.log
 .vercel
+# 47MB model that nothing in src/ loads — keep it out of every deploy.
+public/porsche.glb

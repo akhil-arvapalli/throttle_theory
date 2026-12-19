@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useScrollStore } from '../hooks/useScrollProgress'
 import { useSound } from '../hooks/useSound'
+import { TOTAL_FRAMES } from '../config/video'
 import { useEngineVoices } from '../hooks/useEngineVoices'
 import { useEngineClip } from '../hooks/useEngineClip'
 import LoaderChrome from './loader/LoaderChrome'
@@ -15,7 +16,6 @@ import {
   TAU_BY_PHASE,
   ROTOR_BASE,
   TAU,
-  TOTAL_FRAMES,
   clamp,
   pinAt,
   pistonPinY,
@@ -35,6 +35,28 @@ import {
  * happened to do, which is not a thing a visitor can predict.
  */
 const SIM_DUR = 6
+
+/**
+ * The same sequence for someone who has already watched it in this tab — a
+ * reload, or coming back with the back button. Two seconds is just past the
+ * starter catching (crank 1.55s + catch 0.22s), so the engine still cranks,
+ * fires, blips and hands off; it only skips the idle wait in the middle.
+ * Whole intro: ~4s instead of ~7.6s.
+ *
+ * sessionStorage, not localStorage, on purpose: it is per tab and dies with
+ * it, so every genuinely new visit still gets the full six seconds.
+ */
+const SIM_DUR_REPEAT = 2
+const INTRO_SEEN_KEY = 'tt-intro-seen'
+
+const introSeen = (() => {
+  try {
+    return sessionStorage.getItem(INTRO_SEEN_KEY) === '1'
+  } catch {
+    return false // storage blocked — treat every load as a first visit
+  }
+})()
+const simDuration = introSeen ? SIM_DUR_REPEAT : SIM_DUR
 
 /** Floor before the reveal may fire, independent of the scripted curve. */
 const MIN_DISPLAY = 1.6
@@ -185,6 +207,7 @@ export default function EngineLoader() {
   const animRef = useRef<Anim>(newAnim())
   const phaseRef = useRef<Phase>('crank')
   const fadeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const finishing = useRef(false)
 
   const setPhaseBoth = (p: Phase) => {
     phaseRef.current = p
@@ -197,7 +220,8 @@ export default function EngineLoader() {
   /* The site's SoundToggle sits at z-index 30 behind an opaque z-index 100
      loader, so during the intro the visitor has no way to ask for sound. Seed
      it on when no preference has been stored — the gate is the affordance, and
-     the context starts suspended until a gesture resumes it either way. */
+     the context starts suspended until a gesture resumes it either way.
+     `unlock` is a no-op for a visitor who has explicitly muted. */
   useEffect(() => {
     unlock()
   }, [unlock])
@@ -213,17 +237,49 @@ export default function EngineLoader() {
     return () => document.documentElement.classList.remove('is-loading')
   }, [])
 
+  /* A hidden tab stops rAF, so the integrator — and with it every level and
+     phase change — freezes, but the looped recording does not: it kept idling
+     out of a background tab for as long as the tab stayed hidden. Park the
+     context while hidden and bring it back only if we were the ones who
+     parked it, so a context still waiting on its first gesture is left alone. */
+  useEffect(() => {
+    if (gone) return
+    let parked = false
+    const wake = () => {
+      const ctx = ctxRef.current
+      if (parked && ctx && ctx.state === 'suspended') void ctx.resume().catch(() => {})
+      parked = false
+    }
+    const onVisibility = () => {
+      const ctx = ctxRef.current
+      if (!document.hidden) wake()
+      else if (ctx && ctx.state === 'running') {
+        parked = true
+        void ctx.suspend().catch(() => {})
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility)
+      wake()
+    }
+  }, [gone, ctxRef])
+
   /* Gate: first gesture anywhere on the loader surface unmutes (app.js:1253). */
   useEffect(() => {
     if (!gateVisible) return
     const onDown = (e: PointerEvent) => {
       if ((e.target as HTMLElement)?.closest('#gate')) return
+      // A visitor who muted on an earlier visit arrives with sound off and no
+      // audio graph at all. Tapping the gate is them asking for it back, so
+      // switch the preference on first; the clip joins the graph as it lands.
+      if (!enabled) toggle()
       toggleClip()
     }
     const shell = shellRef.current
     shell?.addEventListener('pointerdown', onDown)
     return () => shell?.removeEventListener('pointerdown', onDown)
-  }, [gateVisible, toggleClip])
+  }, [gateVisible, toggleClip, enabled, toggle])
 
   /* The gate is the source's own `#gate` node, not a second control: it is
      also the tap target, and it hides only once the context is genuinely
@@ -246,12 +302,26 @@ export default function EngineLoader() {
          'suspended', the fallback flips useSound off, and useSound's cleanup
          CLOSES the context — killing the resume that was in flight and
          spawning a replacement. `reconcile` on statechange is the correct
-         observer; the gate self-corrects when the resume actually lands. */
+         observer; the gate self-corrects when the resume actually lands.
+         Switching sound ON when it is off is a different thing and is safe:
+         there is no context yet, so nothing in flight to kill. */
+      if (!enabled) toggle()
       toggleClip()
     }
-  }, [gateVisible, toggleClip, toggle])
+  }, [gateVisible, toggleClip, toggle, enabled])
 
+  /* Once only. The integrator calls this on every frame from the moment the
+     handoff dwell has elapsed until the loader unmounts — ~36 frames — and
+     each call used to arm another 600ms timer, so the lift fired dozens of
+     times over. */
   const finish = () => {
+    if (finishing.current) return
+    finishing.current = true
+    try {
+      sessionStorage.setItem(INTRO_SEEN_KEY, '1')
+    } catch {
+      /* storage blocked — the next load simply plays the full intro again */
+    }
     setFading(true)
     fadeTimer.current = setTimeout(() => {
       document.documentElement.classList.remove('is-loading')
@@ -259,6 +329,17 @@ export default function EngineLoader() {
       setGone(true)
     }, 600)
   }
+
+  /* The lift timer belongs to the component, not to the integrator effect
+     below: that effect re-runs whenever a dependency changes, and clearing
+     the timer from its cleanup would cancel a lift that `finish` — now
+     once-only — will never re-arm, leaving the loader up forever. */
+  useEffect(
+    () => () => {
+      if (fadeTimer.current) clearTimeout(fadeTimer.current)
+    },
+    []
+  )
 
   /* ── the single integrator ────────────────────────────────────────── */
   useEffect(() => {
@@ -316,9 +397,9 @@ export default function EngineLoader() {
         A.rpm = IDLE
       }
 
-      /* scripted progress — the six-second window */
+      /* scripted progress — six seconds, or two on a repeat visit */
       if (phaseRef.current !== 'handoff') {
-        A.progress = Math.max(A.progress, loadCurve(A.t / SIM_DUR))
+        A.progress = Math.max(A.progress, loadCurve(A.t / simDuration))
       }
 
       /* phase machine (app.js:765-787) */
@@ -484,11 +565,19 @@ export default function EngineLoader() {
       const frames = Math.round(A.progress * TOTAL_FRAMES)
       const pct = frames >= TOTAL_FRAMES ? 100 : Math.floor((frames / TOTAL_FRAMES) * 100)
       if (h.barFill) h.barFill.style.width = `${((frames / TOTAL_FRAMES) * 100).toFixed(2)}%`
-      if (pct !== A.lastPctText || frames !== A.lastFrameText) {
+      if (pct !== A.lastPctText) {
         A.lastPctText = pct
-        A.lastFrameText = frames
         if (h.pctDigits) h.pctDigits.textContent = String(pct).padStart(3, '0')
-        if (h.frameRead) h.frameRead.textContent = `${frames} / ${TOTAL_FRAMES} frames · simulated`
+      }
+      /* The frame readout is the REAL count from the preloader, not the
+         intro's scripted curve. It used to print the scripted number with a
+         "simulated" disclaimer beside it; a true figure needs no disclaimer.
+         The total is whatever this device is actually fetching — half the
+         frames on a phone or with data-saver on. */
+      const { framesLoaded, framesTotal } = useScrollStore.getState()
+      if (framesLoaded !== A.lastFrameText) {
+        A.lastFrameText = framesLoaded
+        if (h.frameRead) h.frameRead.textContent = `${framesLoaded} / ${framesTotal} frames loaded`
       }
 
       /* live region — once per whole percent, never per frame. `role="status"`
@@ -498,7 +587,7 @@ export default function EngineLoader() {
         A.lastSrPct = pct
         if (h.srStatus) {
           h.srStatus.textContent =
-            pct >= 100 ? 'Loading complete. Simulated preview.' : `Loading, ${pct} percent. Simulated preview.`
+            pct >= 100 ? 'Loading complete.' : `Loading, ${pct} percent.`
         }
       }
 
@@ -523,10 +612,7 @@ export default function EngineLoader() {
     }
 
     raf = requestAnimationFrame(step)
-    return () => {
-      cancelAnimationFrame(raf)
-      if (fadeTimer.current) clearTimeout(fadeTimer.current)
-    }
+    return () => cancelAnimationFrame(raf)
   }, [gone, framesReady, framesFailed, phase, updateClip, syncRev, updateVoices])
 
   if (gone) return null

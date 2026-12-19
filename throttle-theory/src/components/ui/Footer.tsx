@@ -1,4 +1,5 @@
 import { SITE } from '../../config/site'
+import BookingLink from './BookingLink'
 
 /** Full services list — includes everything, even what the video doesn't show. */
 const SERVICES_LIST = [
@@ -29,25 +30,24 @@ export default function Footer() {
             <span>{SITE.name.toUpperCase()}</span>
           </div>
           <p className="footer-tagline">{SITE.tagline}</p>
-          <a
-            className="btn btn-solid footer-cta"
-            href={SITE.whatsappHref}
-            target={SITE.whatsappHref.startsWith('#') ? undefined : '_blank'}
-            rel={SITE.whatsappHref.startsWith('#') ? undefined : 'noopener noreferrer'}
-          >
+          {/* Already in the contact section, so the placeholder fallback dials
+              instead of scrolling to where the visitor already is. */}
+          <BookingLink className="btn btn-solid footer-cta" fallback="phone">
             Book a Service
-          </a>
+          </BookingLink>
         </div>
 
         {/* Right: services + contact */}
         <div className="footer-right-grid">
           <div>
             <p className="footer-heading">Services</p>
-            {SERVICES_LIST.map((s) => (
-              <p key={s} className="footer-line">
-                {s}
-              </p>
-            ))}
+            <ul className="footer-list">
+              {SERVICES_LIST.map((s) => (
+                <li key={s} className="footer-line">
+                  {s}
+                </li>
+              ))}
+            </ul>
           </div>
 
           <div>

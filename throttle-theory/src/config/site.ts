@@ -24,3 +24,10 @@ export const SITE = {
   /** Used for canonical URL + social preview tags. Update after domain is final. */
   siteUrl: 'https://throttletheory.in',
 } as const
+
+/**
+ * False while `whatsappHref` is still the '#' placeholder. The booking buttons
+ * read this (via BookingLink) so a placeholder never ships as a dead `href="#"`
+ * — that jumps the page back to the top of a scroll-driven site.
+ */
+export const HAS_BOOKING_LINK = !(SITE.whatsappHref as string).startsWith('#')

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useEffect, useCallback, useSyncExternalStore } from 'react'
 import { useScrollStore } from './useScrollProgress'
 import { VIDEO_DURATION, PLAYBACK_RATE } from '../config/video'
 
@@ -61,15 +61,33 @@ let lastProgress = 0
 let scrollUnsub: (() => void) | null = null
 
 const subscribers = new Set<() => void>()
-let enabledState = (() => {
-  if (!STORAGE_OK) return false
+
+/**
+ * '1' = on, '0' = explicitly muted, absent = never chosen.
+ *
+ * The three states matter. Muting used to REMOVE the key, which made "muted
+ * last visit" indistinguishable from "first visit" — and a first visit is
+ * seeded on by the loader, so anyone who muted the site got the engine note
+ * back the next time they opened it.
+ */
+const storedPref = (() => {
+  if (!STORAGE_OK) return null
   try {
-    return localStorage.getItem(PREF_KEY) === '1'
+    return localStorage.getItem(PREF_KEY)
   } catch {
-    return false
+    return null
   }
 })()
+let enabledState = storedPref === '1'
+let explicitlyMuted = storedPref === '0'
 const emit = () => subscribers.forEach((fn) => fn())
+const subscribe = (fn: () => void) => {
+  subscribers.add(fn)
+  return () => {
+    subscribers.delete(fn)
+  }
+}
+const getEnabled = () => enabledState
 
 function stopSource() {
   try {
@@ -247,29 +265,27 @@ function detachScrollAudio() {
  * stops on reverse or idle. Preference persists across visits.
  */
 export function useSound() {
-  const [, force] = useState(0)
-  const enabled = enabledState
-
   /* Every call site reads the same value and re-renders together — otherwise
-     the loader could believe sound is off while the toggle believes it is on. */
+     the loader could believe sound is off while the toggle believes it is on.
+
+     useSyncExternalStore, not a hand-rolled subscribe-in-an-effect: the loader
+     seeds sound on from its own mount effect, which runs BEFORE SoundToggle's
+     effects have subscribed. The hand-rolled version missed that update, so on
+     a first visit the toggle read "muted" over sound that was on — and the
+     first click on it, meant to unmute, switched the sound off instead.
+     useSyncExternalStore re-reads the snapshot after subscribing, which closes
+     exactly that gap. */
+  const enabled = useSyncExternalStore(subscribe, getEnabled, getEnabled)
+
   const setEnabled = useCallback(
     (v: boolean | ((prev: boolean) => boolean)) => {
       const next = typeof v === 'function' ? v(enabledState) : v
       if (next === enabledState) return
       enabledState = next
       emit()
-      force((n) => n + 1)
     },
     []
   )
-
-  useEffect(() => {
-    const rerender = () => force((n) => n + 1)
-    subscribers.add(rerender)
-    return () => {
-      subscribers.delete(rerender)
-    }
-  }, [])
 
   /* Graph lifecycle — module-level, driven ONLY by the preference.
      There is deliberately no cleanup that tears the graph down: a component
@@ -302,10 +318,10 @@ export function useSound() {
   const toggle = useCallback(() => {
     setEnabled((prev) => {
       const next = !prev
+      explicitlyMuted = !next
       if (STORAGE_OK) {
         try {
-          if (next) localStorage.setItem(PREF_KEY, '1')
-          else localStorage.removeItem(PREF_KEY)
+          localStorage.setItem(PREF_KEY, next ? '1' : '0')
         } catch {
           /* private mode */
         }
@@ -318,13 +334,17 @@ export function useSound() {
    * render, and the loader's `useEffect(() => unlock(), [unlock])` would
    * re-fire each time, re-enabling audio after every gate click. `setEnabled`
    * is itself memoised on nothing, so including it keeps this stable too. */
-  const unlock = useCallback(() => setEnabled(true), [setEnabled])
+  const unlock = useCallback(() => {
+    // Seeding sound on is a default, and a default must not override a choice.
+    if (!explicitlyMuted) setEnabled(true)
+  }, [setEnabled])
 
   return {
     enabled,
     toggle,
     /**
-     * Turn sound on without persisting the choice. The loader needs this: the
+     * Turn sound on without persisting the choice — unless the visitor has
+     * explicitly muted, in which case it does nothing. The loader needs this: the
      * site's SoundToggle sits at z-index 30 behind an opaque z-index 100
      * loader, so during the intro there is no way for a visitor to ask for
      * sound. The context still starts suspended until a gesture resumes it —

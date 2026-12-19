@@ -4,6 +4,7 @@ import { useScrollStore, scrollToProgress, SECTIONS } from '../../hooks/useScrol
 import { SITE } from '../../config/site'
 import ScrambleText from '../reactbits/ScrambleText'
 import Odometer from '../reactbits/Odometer'
+import BookingLink from '../ui/BookingLink'
 
 interface NavLink {
   label: string
@@ -77,6 +78,8 @@ export default function Navbar() {
   const [kicked, setKicked] = useState(false)
   const lastProgress = useRef(progress)
   const kickTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const burgerRef = useRef<HTMLButtonElement>(null)
+  const takeoverRef = useRef<HTMLDivElement>(null)
 
   // Needle "kick" when the user scrolls fast
   useEffect(() => {
@@ -94,6 +97,58 @@ export default function Navbar() {
       if (kickTimer.current) clearTimeout(kickTimer.current)
     }
   }, [])
+
+  /* The takeover is a modal: while it is open the page behind must not scroll,
+     Escape must close it, Tab must stay inside it, and focus has to come back
+     to the burger afterwards. None of that was wired — the page scrolled (and
+     scrubbed the video) under an opaque menu, and a keyboard user tabbed
+     straight out of it into controls they could not see. */
+  useEffect(() => {
+    if (!menuOpen) return
+    const root = document.documentElement
+    const burger = burgerRef.current
+    const desktop = window.matchMedia('(min-width: 769px)')
+
+    const focusables = () =>
+      Array.from(takeoverRef.current?.querySelectorAll<HTMLElement>('button, a[href]') ?? [])
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false)
+        return
+      }
+      if (e.key !== 'Tab') return
+      const items = focusables()
+      if (!items.length) return
+      const first = items[0]
+      const last = items[items.length - 1]
+      const current = document.activeElement
+      if (e.shiftKey && (current === first || !takeoverRef.current?.contains(current))) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && (current === last || !takeoverRef.current?.contains(current))) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
+    // The burger only exists on mobile; widening past the breakpoint with the
+    // menu open would strand a full-screen overlay with no way back to it.
+    const onWiden = () => {
+      if (desktop.matches) setMenuOpen(false)
+    }
+
+    root.classList.add('menu-open')
+    window.addEventListener('keydown', onKey)
+    desktop.addEventListener('change', onWiden)
+    focusables()[0]?.focus({ preventScroll: true })
+
+    return () => {
+      root.classList.remove('menu-open')
+      window.removeEventListener('keydown', onKey)
+      desktop.removeEventListener('change', onWiden)
+      burger?.focus({ preventScroll: true })
+    }
+  }, [menuOpen])
 
   const visible = progress > 0.12
   const pct = Math.round(progress * 100)
@@ -172,6 +227,7 @@ export default function Navbar() {
             <span className="nav-readout-unit">%</span>
           </div>
           <button
+            ref={burgerRef}
             onClick={() => setMenuOpen((v) => !v)}
             className="navbar-burger"
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
@@ -219,6 +275,10 @@ export default function Navbar() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
             className="nav-takeover"
+            ref={takeoverRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
           >
             <button className="nav-takeover-close" onClick={() => setMenuOpen(false)} aria-label="Close menu">
               <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
@@ -240,22 +300,23 @@ export default function Navbar() {
                   <ScrambleText text={link.label} play duration={650} className="nav-takeover-label" />
                 </motion.button>
               ))}
-              <motion.a
+              <motion.div
                 initial={{ opacity: 0, y: 22 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 + NAV_LINKS.length * 0.09, duration: 0.45, ease: 'easeOut' }}
-                className="nav-takeover-link nav-takeover-cta"
-                href={SITE.whatsappHref}
-                target={SITE.whatsappHref.startsWith('#') ? undefined : '_blank'}
-                rel={SITE.whatsappHref.startsWith('#') ? undefined : 'noopener noreferrer'}
               >
-                <span className="telltale-icon">
-                  <svg width="14" height="14" viewBox="0 0 16 16" {...stroke}>
-                    <path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13.5h10" />
-                  </svg>
-                </span>
-                <ScrambleText text="Book a Service" play duration={800} className="nav-takeover-label" />
-              </motion.a>
+                <BookingLink
+                  className="nav-takeover-link nav-takeover-cta"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  <span className="telltale-icon">
+                    <svg width="14" height="14" viewBox="0 0 16 16" {...stroke}>
+                      <path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13.5h10" />
+                    </svg>
+                  </span>
+                  <ScrambleText text="Book a Service" play duration={800} className="nav-takeover-label" />
+                </BookingLink>
+              </motion.div>
             </div>
             <p className="nav-takeover-foot">{SITE.tagline}</p>
           </motion.div>

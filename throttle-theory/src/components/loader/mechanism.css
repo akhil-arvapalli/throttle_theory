@@ -75,7 +75,7 @@
    rule linear is what makes the visible glow come up early in the spool.
    Heat follows exhaust LOAD, not engine speed — a turbo at idle is warm, not
    cherry-red, and tying this to --rev would peg it while parked. */
-.exhaust-glow { opacity: calc(0.12 + var(--load, 0) * 0.72); }
+.exhaust-glow { opacity: calc(0.04 + var(--load, 0) * 0.8); }
 .turbo-heat   { opacity: calc(0.12 + var(--load, 0) * 0.74); }
 
 /* The overlay shares the engine viewBox and sits above it so the construction
@@ -90,9 +90,9 @@
   z-index: 2;
 }
 .kinematics-overlay .ovl {
-  fill: #a3e635;
-  font: 10px ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', monospace;
-  letter-spacing: 0.08em;
+  fill: rgba(245, 245, 240, 0.62);
+  font: 7.5px 'Departure Mono', ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', monospace;
+  letter-spacing: 0.12em;
 }
 
 /* NO transform-origin on the turbo wheels, on purpose. The integrator drives
@@ -112,8 +112,11 @@
 @media (max-width: 900px) {
   #engine { height: min(38vh, 300px); }
 }
+/* Was capped at 240px, which on a tall phone left a third of the screen empty
+   under a thumbnail-sized engine. The camera still flexes, so a short phone
+   shrinks the drawing rather than overflowing. */
 @media (max-width: 560px) {
-  #engine { height: min(34vh, 240px); }
+  #engine { height: min(44vh, 360px); max-width: 94vw; }
 }
 
 /* ── reduced motion ──────────────────────────────────────────────────────

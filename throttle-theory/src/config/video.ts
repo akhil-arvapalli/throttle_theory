@@ -6,6 +6,13 @@
 export const VIDEO_DURATION = 50.17
 
 /**
+ * Frames extracted from the video into public/frames. One definition on
+ * purpose: the scrubber and the loader readout both need it, and two copies
+ * drift the first time the video is re-cut.
+ */
+export const TOTAL_FRAMES = 1202
+
+/**
  * How much faster than real time the guided run plays back.
  *
  * 1 = exactly 1x, which is what "plays the video at 1x" means and what the

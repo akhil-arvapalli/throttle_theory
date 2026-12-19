@@ -80,8 +80,6 @@ export const BLIP_RPM = 3400
  *  one 90° tower each, i.e. 180° of rotor per crank revolution. */
 export const ROTOR_BASE = 0
 
-export const TOTAL_FRAMES = 1202
-
 /* ── kinematics ────────────────────────────────────────────── */
 export const pinAt = (th: number): { x: number; y: number } => ({
   x: GEO.CX + GEO.R * Math.sin(th),

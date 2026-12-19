@@ -4,6 +4,7 @@ import { SITE } from '../../config/site'
 import ScrambleText from '../reactbits/ScrambleText'
 import StarBorder from '../reactbits/StarBorder'
 import Magnet from '../reactbits/Magnet'
+import BookingLink from '../ui/BookingLink'
 
 const KICKER = `Performance Garage — ${SITE.city} · Est. ${SITE.established}`
 
@@ -77,15 +78,9 @@ export default function HeroText() {
             <motion.div variants={itemVariants} className="hero-action">
               <Magnet strength={0.25}>
                 <StarBorder color="#fbbf24" duration={4.5}>
-                  <a
-                    className="btn btn-solid"
-                    href={SITE.whatsappHref}
-                    target={SITE.whatsappHref.startsWith('#') ? undefined : '_blank'}
-                    rel={SITE.whatsappHref.startsWith('#') ? undefined : 'noopener noreferrer'}
-                    tabIndex={interactive ? 0 : -1}
-                  >
+                  <BookingLink className="btn btn-solid" tabIndex={interactive ? 0 : -1}>
                     Book a Service
-                  </a>
+                  </BookingLink>
                 </StarBorder>
               </Magnet>
             </motion.div>

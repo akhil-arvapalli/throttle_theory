@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useScrollStore } from '../../hooks/useScrollProgress'
-import { SERVICES } from '../../data/services'
+import { SERVICES, CARD_WINDOW } from '../../data/services'
 import ServiceCard from './ServiceCard'
 
 const DESKTOP_MQ = '(min-width: 769px)'
@@ -24,7 +24,7 @@ export default function ServiceCards() {
       {SERVICES.map((service, index) => {
         const visible =
           progress >= service.phase &&
-          progress < service.phase + (service.window ?? 0.115)
+          progress < service.phase + (service.window ?? CARD_WINDOW)
         return (
           <ServiceCard
             key={service.id}

@@ -131,7 +131,7 @@ interface Props {
 
 /* ═══ static subtrees — hoisted, never re-created ═══════════════════════ */
 
-const SR_STATUS_INITIAL = 'Loading, 0 percent. Simulated preview.'
+const SR_STATUS_INITIAL = 'Loading, 0 percent.'
 
 const GRIDLINES = <div className="gridlines" aria-hidden="true" />
 
@@ -152,11 +152,7 @@ const SCANLINES = <div className="scanlines" aria-hidden="true" />
    ref cannot live on a module-scope element. It is written by textContent from
    the integrator and rendered empty — a prop would put it back on the render
    path, which is the one thing this component must not have. */
-const BOOTLOG_CAP = <span className="sim-cap">sim log — scripted</span>
-
-/* the honesty marker. Must survive every breakpoint: `.frames` is detail and
-   gets hidden on narrow screens, this must not. */
-const SIM_TAG = <span className="sim-tag">SIMULATED</span>
+const BOOTLOG_CAP = <span className="sim-cap">ignition sequence</span>
 
 /* dial face: track, redline, arc, peak marker, needle and hub. The needle group
    and the arc carry attributes the integrator owns — see the note above. */
@@ -184,8 +180,6 @@ const TACH_DIAL = (
 const TACH_HUB = (
   <circle cx="100" cy="104" r="7" fill="#141414" stroke="rgba(255,255,255,0.2)" strokeWidth="1.5" />
 )
-
-const SIM_CAP_CLUSTER = <span className="sim-cap">scripted curve — not sensed</span>
 
 /* The fill carries a ref, so unlike the other static subtrees it cannot be
    hoisted — a hoisted node never gets one attached, which is how the progress
@@ -329,7 +323,6 @@ export default function LoaderChrome({ children, ref }: Props) {
             <span className="odo-sub" id="boostRead" ref={boostRead}>
               boost 0.0 psi
             </span>
-            {SIM_CAP_CLUSTER}
           </div>
         </div>
 
@@ -347,12 +340,11 @@ export default function LoaderChrome({ children, ref }: Props) {
               000
             </span>
             <span className="odo-unit">%</span>
-            {SIM_TAG}
             <span className="status" id="statusText" ref={statusText}>
               Warming up the garage
             </span>
             <span className="frames" id="frameRead" ref={frameRead}>
-              0 / 1202 frames · simulated
+              0 frames loaded
             </span>
           </div>
         </div>

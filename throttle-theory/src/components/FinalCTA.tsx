@@ -2,9 +2,13 @@ import { useRef } from 'react'
 import type { CSSProperties } from 'react'
 import { useScrollStore } from '../hooks/useScrollProgress'
 import { useFooterOverlap } from '../hooks/useFooterOverlap'
-import { SITE } from '../config/site'
+import { SITE, HAS_BOOKING_LINK } from '../config/site'
 import StarBorder from './reactbits/StarBorder'
 import Magnet from './reactbits/Magnet'
+import BookingLink from './ui/BookingLink'
+
+/** Height of the fixed navbar (`.navbar` in index.css). */
+const NAVBAR_HEIGHT = 60
 
 /**
  * Closing call-to-action over the neon finale (progress ~0.90–1.0) —
@@ -13,7 +17,7 @@ import Magnet from './reactbits/Magnet'
 export default function FinalCTA() {
   const progress = useScrollStore((s) => s.progress)
   const ref = useRef<HTMLElement>(null)
-  const { overlap, lift } = useFooterOverlap(ref)
+  const { overlap, lift } = useFooterOverlap(ref, NAVBAR_HEIGHT)
 
   let appear = 0
   if (progress >= 0.9 && progress <= 0.94) {
@@ -52,15 +56,9 @@ export default function FinalCTA() {
       <div className="hero-actions">
         <Magnet strength={0.25}>
           <StarBorder color="#fbbf24" duration={4.5}>
-            <a
-              className="btn btn-solid"
-              href={SITE.whatsappHref}
-              target={SITE.whatsappHref.startsWith('#') ? undefined : '_blank'}
-              rel={SITE.whatsappHref.startsWith('#') ? undefined : 'noopener noreferrer'}
-              tabIndex={interactive ? 0 : -1}
-            >
-              WhatsApp us
-            </a>
+            <BookingLink className="btn btn-solid" tabIndex={interactive ? 0 : -1}>
+              {HAS_BOOKING_LINK ? 'WhatsApp us' : 'Contact us'}
+            </BookingLink>
           </StarBorder>
         </Magnet>
         <Magnet strength={0.25}>

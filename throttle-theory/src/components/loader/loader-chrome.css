@@ -21,7 +21,7 @@
      .cluster-read  readouts under the tach
      .bootlog       scripted boot log
      .progress-block bar, percentage and status line
-     .sim-tag / .sim-cap   the two honesty markers
+     .sim-cap       caption above the boot log
      .vignette / .scanlines CRT overlays
      #gate          the audio-unlock affordance
 
@@ -335,21 +335,7 @@
   color: rgba(245, 245, 240, 0.7);
 }
 
-/* The honesty marker. Must survive EVERY breakpoint — .frames is detail and
-   gets hidden on narrow screens, this must not. */
-.sim-tag {
-  font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 0.2em;
-  color: var(--amber);
-  background: rgba(245, 158, 11, 0.12);
-  border: 1px solid rgba(245, 158, 11, 0.4);
-  border-radius: 2px;
-  padding: 2px 7px;
-  white-space: nowrap;
-}
-
-/* Captions on the two readouts that otherwise look like live telemetry. */
+/* Caption above the boot log. */
 .sim-cap {
   display: block;
   margin-top: 6px;
@@ -363,12 +349,18 @@
 
 .bootlog { transition: opacity 0.2s ease; }
 
+/* In the flow, as the last band of the shell — NOT absolutely pinned to the
+   bottom centre. Pinned, it sat on top of the progress row: clear of it only
+   on a wide desktop, and printed straight over the SIMULATED tag and the
+   status phrase on a phone. As a flex item it cannot collide at any width.
+   `position: relative` only so the z-index still lifts it above the
+   vignette/scanline overlays. */
 #gate {
-  position: absolute;
+  position: relative;
   z-index: 20;
-  bottom: 14px;
-  left: 50%;
-  transform: translateX(-50%);
+  flex: none;
+  max-width: 100%;
+  text-align: center;
   font-family: var(--mono);
   font-size: 11px;
   letter-spacing: 0.14em;

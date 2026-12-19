@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { useScrollStore } from '../hooks/useScrollProgress'
-import { START_FRAMES } from '../config/video'
+import { START_FRAMES, TOTAL_FRAMES } from '../config/video'
 
-export const TOTAL_FRAMES = 1202
 const CONCURRENCY = 10
+/** One more try before a frame is written off — a single dropped request on a
+ *  flaky connection should not leave a permanent hole in the video. */
+const RETRY_DELAY_MS = 700
 /** Cap the backing store — 2× DPR is plenty and keeps the GPU work sane. */
 const MAX_DPR = 2
 
@@ -38,10 +40,19 @@ const SLOT_COUNT = FRAME_NUMS.length
  */
 const REQUIRED_SLOTS = Math.min(SLOT_COUNT, Math.ceil(START_FRAMES / STEP))
 
+const slotFor = (progress: number) =>
+  Math.min(SLOT_COUNT - 1, Math.max(0, Math.round(progress * (SLOT_COUNT - 1))))
+
 /**
  * Progressive frame preloader.
  * Phase 1: first START_FRAMES slots (fast — reveals the site quickly).
- * Phase 2: the rest, in order, CONCURRENCY at a time.
+ * Phase 2: the rest, CONCURRENCY at a time, starting from wherever the
+ *          visitor currently IS and wrapping round to what was skipped.
+ *
+ * Phase 2 used to be strictly first-to-last. Jumping ahead on a slow
+ * connection — "Contact" in the nav, a rail dot, a scrollbar drag — then meant
+ * waiting for every frame in between to download before the picture moved,
+ * with the overlays already changing over a frozen video.
  *
  * A failed load is NOT a successful load. `onload` and `onerror` are separate
  * handlers: sharing them counted 404s toward the loaded total AND stored a
@@ -54,11 +65,13 @@ function useFrames() {
   useEffect(() => {
     let cancelled = false
     let loaded = 0
-    let failed = 0
     let requiredOk = 0
     let requiredBad = 0
-    let nextIdx = 0
+    let requested = 0
     let loading = 0
+    const retryTimers = new Set<ReturnType<typeof setTimeout>>()
+    /** 1 once a slot has been handed to the network (in flight, done or dead). */
+    const taken = new Uint8Array(SLOT_COUNT)
 
     const images: (HTMLImageElement | undefined)[] = new Array(SLOT_COUNT)
     frames.current = images
@@ -71,41 +84,64 @@ function useFrames() {
       else if (requiredOk + requiredBad === REQUIRED_SLOTS) setStartFailed(true)
     }
 
+    /** Next slot to fetch: the reveal's frames first, then nearest the playhead. */
+    const nextSlot = (): number => {
+      if (requested < REQUIRED_SLOTS) return requested
+      const from = slotFor(useScrollStore.getState().progress)
+      for (let i = from; i < SLOT_COUNT; i++) if (!taken[i]) return i
+      for (let i = REQUIRED_SLOTS; i < from; i++) if (!taken[i]) return i
+      return -1
+    }
+
+    const fetchSlot = (idx: number, attempt: number) => {
+      const img = new Image()
+
+      img.onload = () => {
+        loading--
+        if (cancelled) return
+        loaded++
+        images[idx] = img
+        setFrames(loaded, SLOT_COUNT)
+        if (idx < REQUIRED_SLOTS) {
+          requiredOk++
+          settleRequired()
+        }
+        pump()
+      }
+
+      img.onerror = () => {
+        if (cancelled) return
+        if (attempt === 0) {
+          // Keeps its place in the concurrency budget while it waits.
+          const timer = setTimeout(() => {
+            retryTimers.delete(timer)
+            if (!cancelled) fetchSlot(idx, 1)
+          }, RETRY_DELAY_MS)
+          retryTimers.add(timer)
+          return
+        }
+        loading--
+        // Deliberately NOT stored into `images` — a broken image would be
+        // drawn as an empty bitmap for the rest of the session.
+        if (idx < REQUIRED_SLOTS) {
+          requiredBad++
+          settleRequired()
+        }
+        pump()
+      }
+
+      img.src = FRAME_PATH(FRAME_NUMS[idx])
+    }
+
     const pump = () => {
       if (cancelled) return
-      while (nextIdx < SLOT_COUNT && loading < CONCURRENCY) {
-        const idx = nextIdx++
+      while (requested < SLOT_COUNT && loading < CONCURRENCY) {
+        const idx = nextSlot()
+        if (idx < 0) return
+        taken[idx] = 1
+        requested++
         loading++
-        const img = new Image()
-        img.src = FRAME_PATH(FRAME_NUMS[idx])
-
-        img.onload = () => {
-          loading--
-          if (cancelled) return
-          loaded++
-          images[idx] = img
-          setFrames(loaded, SLOT_COUNT)
-          if (idx < REQUIRED_SLOTS) {
-            requiredOk++
-            settleRequired()
-          }
-          if (loaded + failed === SLOT_COUNT) return
-          pump()
-        }
-
-        img.onerror = () => {
-          loading--
-          if (cancelled) return
-          failed++
-          // Deliberately NOT stored into `images` — a broken image would be
-          // drawn as an empty bitmap for the rest of the session.
-          if (idx < REQUIRED_SLOTS) {
-            requiredBad++
-            settleRequired()
-          }
-          if (loaded + failed === SLOT_COUNT) return
-          pump()
-        }
+        fetchSlot(idx, 0)
       }
     }
 
@@ -113,6 +149,7 @@ function useFrames() {
 
     return () => {
       cancelled = true
+      retryTimers.forEach(clearTimeout)
     }
   }, [])
 
@@ -163,10 +200,33 @@ export default function VideoScrubber() {
       ctx.drawImage(img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h)
     }
 
+    const has = (slot: number) => {
+      const img = frames.current[slot]
+      return !!img && img.complete && img.naturalWidth > 0
+    }
+
+    /**
+     * The slot to actually paint: the wanted one, or — while it is still on
+     * the wire — the closest frame that has landed. Holding the previous
+     * picture instead left the video frozen on the scene the visitor had just
+     * left; the nearest neighbour is at worst a few frames off and sharpens to
+     * the exact one the moment it arrives.
+     */
+    const resolve = (want: number): number => {
+      if (has(want)) return want
+      for (let d = 1; d < SLOT_COUNT; d++) {
+        const before = want - d
+        const after = want + d
+        if (before >= 0 && has(before)) return before
+        if (after < SLOT_COUNT && has(after)) return after
+        if (before < 0 && after >= SLOT_COUNT) break
+      }
+      return -1
+    }
+
     const drawSlot = (slot: number) => {
       const img = frames.current[slot]
-      // Skip frames that haven't streamed in yet — keep the last drawn one
-      if (img && img.complete && img.naturalWidth > 0) {
+      if (img && has(slot)) {
         lastSlot.current = slot
         drawCover(img)
       }
@@ -191,11 +251,8 @@ export default function VideoScrubber() {
     const tick = () => {
       if (!running) return
 
-      const slot = Math.min(
-        SLOT_COUNT - 1,
-        Math.max(0, Math.round(progressRef.current * (SLOT_COUNT - 1)))
-      )
-      if (slot !== lastSlot.current) drawSlot(slot)
+      const slot = resolve(slotFor(progressRef.current))
+      if (slot >= 0 && slot !== lastSlot.current) drawSlot(slot)
 
       rafId.current = requestAnimationFrame(tick)
     }

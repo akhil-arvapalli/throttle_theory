@@ -155,6 +155,20 @@ const settle = async (page) => {
     fastMs < 9500,
     `loader lifted in ${fastMs}ms`
   )
+
+  // A reload in the same tab is a repeat visit: the intro still plays, but in
+  // its short form (SIM_DUR_REPEAT in EngineLoader — a 2s window, ~4s in all).
+  const t1 = Date.now()
+  await page.reload({ waitUntil: 'domcontentloaded', timeout: 120000 })
+  await page
+    .waitForFunction(() => !document.querySelector('.loader'), { timeout: 90000 })
+    .catch(() => {})
+  const repeatMs = Date.now() - t1
+  check(
+    'a repeat visit in the same tab gets the short intro, not none',
+    repeatMs >= 2500 && repeatMs < 6000,
+    `loader lifted in ${repeatMs}ms on reload (first visit took ${fastMs}ms)`
+  )
   await page.close()
 }
 

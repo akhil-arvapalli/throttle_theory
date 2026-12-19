@@ -64,13 +64,14 @@ export const useScrollStore = create<ScrollStore>((set) => ({
  * Named scroll positions (0→1), tuned to the video's scenes:
  *   0.00  night facade + neon sign (hero)
  *   0.14  threshold — lights flick on (about statement)
- *   0.22  workshop aisle (maintenance card)
- *   0.33  engine bay (engine card)
- *   0.45  classic Porsche 930 (restoration card)
- *   0.60  paint booth reveal (paint card)
- *   0.75  finished car exits bay (wraps & finishing card)
- *   0.91  neon finale (CTA)
+ *   0.215 workshop aisle (maintenance card)
+ *   0.325 engine bay (engine card)
+ *   0.44  classic Porsche 930, part 1 (restoration card)
+ *   0.515 classic Porsche 930, part 2 (wraps & finishing card)
+ *   0.595 paint booth reveal (paint card)
+ *   0.90  neon finale (CTA)
  *   1.00  footer
+ * Card phases are owned by src/data/services.ts — this list only mirrors it.
  */
 export const SECTIONS = {
   home: 0,

@@ -184,6 +184,87 @@ const DEFS = (
       <stop offset="0.55" stopColor="#c1502e" stopOpacity="0.45" />
       <stop offset="1" stopColor="#c1502e" stopOpacity="0" />
     </radialGradient>
+    {/* ── materials ──────────────────────────────────────────────────────
+        One light, top-left, for every part. The first pass drew each part as
+        a flat fill with a grey outline, so nothing read as metal and nothing
+        sat in front of anything else. These are gradients only — no filters
+        on anything that moves, so the polish costs nothing per frame. */}
+    <linearGradient id="gCast" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stopColor="#2f2f34" />
+      <stop offset="0.07" stopColor="#1c1c20" />
+      <stop offset="0.5" stopColor="#131316" />
+      <stop offset="0.93" stopColor="#17171a" />
+      <stop offset="1" stopColor="#0a0a0c" />
+    </linearGradient>
+    <linearGradient id="gTopLight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stopColor="#f5f5f0" stopOpacity="0.1" />
+      <stop offset="0.22" stopColor="#f5f5f0" stopOpacity="0" />
+      <stop offset="0.8" stopColor="#000" stopOpacity="0" />
+      <stop offset="1" stopColor="#000" stopOpacity="0.45" />
+    </linearGradient>
+    <radialGradient id="gCase" cx="0.5" cy="0.34" r="0.75">
+      <stop offset="0" stopColor="#17171b" />
+      <stop offset="0.7" stopColor="#0a0a0c" />
+      <stop offset="1" stopColor="#040405" />
+    </radialGradient>
+    <linearGradient id="gRoof" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stopColor="#000" stopOpacity="0.75" />
+      <stop offset="1" stopColor="#000" stopOpacity="0" />
+    </linearGradient>
+    <linearGradient id="gFin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stopColor="#4a4a52" />
+      <stop offset="1" stopColor="#1d1d21" />
+    </linearGradient>
+    <linearGradient id="gSteelV" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stopColor="#4f4f4b" />
+      <stop offset="0.22" stopColor="#e2dfd5" />
+      <stop offset="0.5" stopColor="#96938b" />
+      <stop offset="0.8" stopColor="#bdbab1" />
+      <stop offset="1" stopColor="#3f3f3c" />
+    </linearGradient>
+    <linearGradient id="gSkirt" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stopColor="#343432" />
+      <stop offset="0.08" stopColor="#807d76" />
+      <stop offset="0.3" stopColor="#d9d6cc" />
+      <stop offset="0.44" stopColor="#f3f0e7" />
+      <stop offset="0.62" stopColor="#b3b0a7" />
+      <stop offset="0.9" stopColor="#6a6862" />
+      <stop offset="1" stopColor="#2b2b29" />
+    </linearGradient>
+    <radialGradient id="gHub" cx="0.38" cy="0.32" r="0.8">
+      <stop offset="0" stopColor="#d6d3c9" />
+      <stop offset="0.55" stopColor="#85827b" />
+      <stop offset="1" stopColor="#3c3b38" />
+    </radialGradient>
+    <radialGradient id="gWeb" cx="0.4" cy="0.3" r="0.85">
+      <stop offset="0" stopColor="#4a4a51" />
+      <stop offset="0.6" stopColor="#2a2a2f" />
+      <stop offset="1" stopColor="#141417" />
+    </radialGradient>
+    <radialGradient id="gFly" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stopColor="#1b1b1e" />
+      <stop offset="0.62" stopColor="#101012" />
+      <stop offset="0.8" stopColor="#1f1f23" />
+      <stop offset="1" stopColor="#09090a" />
+    </radialGradient>
+    <radialGradient id="gHot" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stopColor="#3a302b" />
+      <stop offset="1" stopColor="#12100f" />
+    </radialGradient>
+    <radialGradient id="gCold" cx="0.4" cy="0.35" r="0.75">
+      <stop offset="0" stopColor="#4a4a52" />
+      <stop offset="1" stopColor="#17171b" />
+    </radialGradient>
+    <linearGradient id="gBlade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stopColor="#f5f2e8" />
+      <stop offset="1" stopColor="#7d7a73" />
+    </linearGradient>
+    <linearGradient id="gPipe" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stopColor="#1a1a1d" />
+      <stop offset="0.3" stopColor="#55555d" />
+      <stop offset="0.55" stopColor="#2c2c31" />
+      <stop offset="1" stopColor="#0c0c0e" />
+    </linearGradient>
     <filter id="fSoft" x="-60%" y="-60%" width="220%" height="220%">
       <feGaussianBlur stdDeviation="3" />
     </filter>
@@ -200,46 +281,87 @@ const DEFS = (
 /* engine block, cooling fins, crankcase + sump, liner, head, strut towers */
 const BLOCK = (
   <>
-    <rect x="146" y="24" width="128" height="278" rx="10" fill="url(#gBlock)" stroke="#3c3c42" />
-    <rect x="146" y="24" width="128" height="2" fill="#f59e0b" opacity="0.4" />
-    <g stroke="#33333a" strokeWidth="2">
-      <line x1="136" y1="46" x2="146" y2="46" />
-      <line x1="136" y1="62" x2="146" y2="62" />
-      <line x1="136" y1="78" x2="146" y2="78" />
-      <line x1="136" y1="94" x2="146" y2="94" />
-      <line x1="136" y1="110" x2="146" y2="110" />
-      <line x1="136" y1="126" x2="146" y2="126" />
-      <line x1="136" y1="142" x2="146" y2="142" />
-      <line x1="136" y1="158" x2="146" y2="158" />
-      <line x1="274" y1="60" x2="284" y2="60" />
-      <line x1="274" y1="76" x2="284" y2="76" />
-      <line x1="274" y1="92" x2="284" y2="92" />
-      <line x1="274" y1="108" x2="284" y2="108" />
-      <line x1="274" y1="124" x2="284" y2="124" />
-      <line x1="274" y1="140" x2="284" y2="140" />
-      <line x1="274" y1="156" x2="284" y2="156" />
+    {/* contact shadow — the block sits in the scene instead of floating on it */}
+    <ellipse cx="210" cy="305" rx="88" ry="6" fill="#000" opacity="0.6" filter="url(#fSoft)" />
+
+    {/* cooling fins, behind the wall so their roots are hidden */}
+    <g fill="url(#gFin)">
+      <rect x="133" y="44.4" width="14" height="3.2" rx="1.6" />
+      <rect x="133" y="60.4" width="14" height="3.2" rx="1.6" />
+      <rect x="133" y="76.4" width="14" height="3.2" rx="1.6" />
+      <rect x="133" y="92.4" width="14" height="3.2" rx="1.6" />
+      <rect x="133" y="108.4" width="14" height="3.2" rx="1.6" />
+      <rect x="133" y="124.4" width="14" height="3.2" rx="1.6" />
+      <rect x="133" y="140.4" width="14" height="3.2" rx="1.6" />
+      <rect x="133" y="156.4" width="14" height="3.2" rx="1.6" />
+      <rect x="273" y="58.4" width="14" height="3.2" rx="1.6" />
+      <rect x="273" y="74.4" width="14" height="3.2" rx="1.6" />
+      <rect x="273" y="90.4" width="14" height="3.2" rx="1.6" />
+      <rect x="273" y="106.4" width="14" height="3.2" rx="1.6" />
+      <rect x="273" y="122.4" width="14" height="3.2" rx="1.6" />
+      <rect x="273" y="138.4" width="14" height="3.2" rx="1.6" />
+      <rect x="273" y="154.4" width="14" height="3.2" rx="1.6" />
     </g>
-    <rect x="160" y="196" width="100" height="96" rx="6" fill="#0d0d0f" stroke="#2e2e34" />
-    <rect x="166" y="284" width="88" height="10" rx="3" fill="#1c1c1f" stroke="#33333a" />
+
+    {/* cast block: side-lit body, then a top-light / bottom-shade pass over it */}
+    <rect x="146" y="24" width="128" height="278" rx="10" fill="url(#gCast)" stroke="#3a3a41" />
+    <rect x="146" y="24" width="128" height="278" rx="10" fill="url(#gTopLight)" />
+    <rect x="148.5" y="26.5" width="123" height="273" rx="8" fill="none" stroke="#f5f5f0" strokeOpacity="0.05" />
+    {/* head gasket — the one amber line on the casting */}
+    <rect x="150" y="54" width="120" height="1.6" fill="#f59e0b" opacity="0.55" />
+
+    {/* crankcase window, lit from inside the top */}
+    <rect x="160" y="196" width="100" height="96" rx="6" fill="url(#gCase)" stroke="#2a2a30" />
+    <rect x="160.8" y="196.8" width="98.4" height="94.4" rx="5.4" fill="none" stroke="#000" strokeOpacity="0.6" strokeWidth="1.6" />
+    {/* main-cap bolts either side of the window */}
+    <g fill="#3a3a41" stroke="#0a0a0c" strokeWidth="0.8">
+      <circle cx="153" cy="206" r="2.6" />
+      <circle cx="267" cy="206" r="2.6" />
+      <circle cx="153" cy="282" r="2.6" />
+      <circle cx="267" cy="282" r="2.6" />
+    </g>
+    {/* sump */}
+    <rect x="166" y="284" width="88" height="10" rx="3" fill="#18181b" stroke="#33333a" />
+    <rect x="168" y="285.2" width="84" height="1.2" rx="0.6" fill="#f5f5f0" opacity="0.1" />
+    <circle cx="210" cy="291" r="2" fill="#4a4a52" />
+
+    {/* bore: concave liner, dark at the roof where the chamber closes over it */}
     <path
       d="M172 186 L172 54 L248 54 L248 186"
       fill="url(#gLiner)"
       stroke="#3d3d44"
       strokeWidth="1"
     />
+    <rect x="172" y="54" width="76" height="30" fill="url(#gRoof)" />
     <rect x="172" y="54" width="5" height="132" fill="#3a3a40" opacity="0.55" />
     <rect x="243" y="54" width="5" height="132" fill="#3a3a40" opacity="0.55" />
+    <rect x="177" y="54" width="1" height="132" fill="#f5f5f0" opacity="0.08" />
     <rect x="172" y="182" width="76" height="6" fill="#222228" stroke="#38383f" />
+
+    {/* head + rocker cover */}
     <rect x="162" y="34" width="96" height="20" rx="3" fill="url(#gHead)" stroke="#46464e" />
+    <rect x="164" y="35.2" width="92" height="1.4" rx="0.7" fill="#f5f5f0" opacity="0.16" />
+    <g fill="#55555d" stroke="#0a0a0c" strokeWidth="0.8">
+      <circle cx="169" cy="47" r="2.2" />
+      <circle cx="191" cy="47" r="2.2" />
+      <circle cx="229" cy="47" r="2.2" />
+      <circle cx="251" cy="47" r="2.2" />
+    </g>
     <rect x="256" y="40" width="22" height="11" rx="2" fill="#111" stroke="#3d3d44" />
-    <g stroke="#3a3a42" fill="#141418">
+
+    {/* cam towers + pushrods */}
+    <g stroke="#3a3a42" fill="url(#gCast)">
       <rect x="150" y="4" width="21" height="34" rx="3" />
       <rect x="249" y="4" width="21" height="34" rx="3" />
-      <circle cx="160.5" cy="34" r="7" fill="#232329" stroke="#4a4a52" />
-      <circle cx="259.5" cy="34" r="7" fill="#232329" stroke="#4a4a52" />
     </g>
-    <line x1="160.5" y1="34" x2="160.5" y2="60" stroke="#5a5a62" strokeWidth="3" />
-    <line x1="259.5" y1="34" x2="259.5" y2="60" stroke="#5a5a62" strokeWidth="3" />
+    <rect x="152" y="5.4" width="17" height="1.4" rx="0.7" fill="#f5f5f0" opacity="0.14" />
+    <rect x="251" y="5.4" width="17" height="1.4" rx="0.7" fill="#f5f5f0" opacity="0.14" />
+    <circle cx="160.5" cy="34" r="7" fill="url(#gHub)" stroke="#2a2a2f" />
+    <circle cx="259.5" cy="34" r="7" fill="url(#gHub)" stroke="#2a2a2f" />
+    <circle cx="160.5" cy="34" r="2.2" fill="#101012" />
+    <circle cx="259.5" cy="34" r="2.2" fill="#101012" />
+    <line x1="160.5" y1="41" x2="160.5" y2="60" stroke="#6a6a72" strokeWidth="3" />
+    <line x1="259.5" y1="41" x2="259.5" y2="60" stroke="#6a6a72" strokeWidth="3" />
   </>
 )
 
@@ -311,9 +433,16 @@ const INTAKE_TRACT = (
 const PLENUM = (
   <>
     {/* plenum */}
-    <rect x="114" y="33" width="48" height="20" rx="10" fill="#1c1c21" stroke="#3d3d44" />
+    <rect x="114" y="33" width="48" height="20" rx="10" fill="url(#gHead)" stroke="#4a4a52" />
+    <rect x="122" y="35" width="32" height="1.4" rx="0.7" fill="#f5f5f0" opacity="0.2" />
+    <rect x="122" y="50" width="32" height="1.6" rx="0.8" fill="#000" opacity="0.5" />
     {/* runners into the head */}
-    <g stroke="#33333a" strokeWidth="5" fill="none" strokeLinecap="round">
+    <g stroke="#141417" strokeWidth="6.4" fill="none" strokeLinecap="round">
+      <path d="M158 38 C168 38 168 42 176 44" />
+      <path d="M158 44 L176 47" />
+      <path d="M158 50 C168 50 168 48 176 47" />
+    </g>
+    <g stroke="#3d3d45" strokeWidth="4.2" fill="none" strokeLinecap="round">
       <path d="M158 38 C168 38 168 42 176 44" />
       <path d="M158 44 L176 47" />
       <path d="M158 50 C168 50 168 48 176 47" />
@@ -324,48 +453,84 @@ const PLENUM = (
 /* exhaust manifold from the head down to the turbine inlet */
 const TURBO_MANIFOLD = (
   <>
+    <path d="M258 46 C276 46 278 62 288 70" stroke="#2b2320" strokeWidth="10.5" fill="none" strokeLinecap="round" />
+    <path d="M258 46 C276 46 278 62 288 70" stroke="#54423a" strokeWidth="8" fill="none" strokeLinecap="round" />
     <path
       d="M258 46 C276 46 278 62 288 70"
-      stroke="#4a3a34"
-      strokeWidth="9"
-      fill="none"
-      strokeLinecap="round"
-    />
-    <path
-      d="M258 46 C276 46 278 62 288 70"
-      stroke="#6b4a3c"
-      strokeWidth="9"
+      stroke="#c1502e"
+      strokeWidth="8"
       fill="none"
       strokeLinecap="round"
       className="exhaust-glow"
       opacity="0.5"
     />
+    <path d="M259 44 C275 44 278 58 287 66.5" stroke="#f5f5f0" strokeOpacity="0.16" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+  </>
+)
+
+/* Turbo wheels. Curved, tapered blades rather than straight spokes — the
+   spokes read as an asterisk, and at speed as a flickering star. Each wheel is
+   still one group rotated about its own centre by the integrator. */
+const TURBINE_WHEEL = (
+  <>
+    <circle cx="302" cy="84" r="16.5" fill="#0c0b0b" stroke="#55555c" strokeWidth="1" />
+    <g fill="url(#gBlade)" stroke="#2a2a28" strokeWidth="0.5" strokeLinejoin="round">
+      <path d="M302.00 79.80 Q303.39 74.30 314.53 75.04 Q308.58 75.21 302.00 79.80 Z" />
+      <path d="M304.70 80.78 Q309.30 77.46 317.35 85.19 Q312.69 81.50 304.70 80.78 Z" />
+      <path d="M306.14 83.27 Q311.79 83.69 313.00 94.78 Q311.80 88.95 306.14 83.27 Z" />
+      <path d="M305.64 86.10 Q309.71 90.06 303.49 99.33 Q306.32 94.09 305.64 86.10 Z" />
+      <path d="M303.44 87.95 Q304.01 93.59 293.29 96.70 Q298.83 94.51 303.44 87.95 Z" />
+      <path d="M300.56 87.95 Q297.37 92.64 287.17 88.13 Q292.81 90.01 300.56 87.95 Z" />
+      <path d="M298.36 86.10 Q292.90 87.65 287.98 77.63 Q291.10 82.70 298.36 86.10 Z" />
+      <path d="M297.86 83.27 Q292.69 80.94 295.35 70.11 Q294.49 76.00 297.86 83.27 Z" />
+      <path d="M299.30 80.78 Q296.83 75.67 305.84 69.09 Q301.39 73.04 299.30 80.78 Z" />
+    </g>
+    <circle cx="302" cy="84" r="4.2" fill="url(#gHub)" stroke="#2f2f2d" />
+    <circle cx="302" cy="84" r="1.4" fill="#17171a" />
+  </>
+)
+
+const COMPRESSOR_WHEEL = (
+  <>
+    <circle cx="302" cy="130" r="13" fill="#0d0d10" stroke="#4e4e56" strokeWidth="1" />
+    <g fill="url(#gBlade)" stroke="#2a2a28" strokeWidth="0.5" strokeLinejoin="round">
+      <path d="M302.00 126.60 Q300.78 122.30 291.42 123.93 Q296.32 123.36 302.00 126.60 Z" />
+      <path d="M304.66 127.88 Q307.26 124.24 300.15 117.94 Q303.65 121.42 304.66 127.88 Z" />
+      <path d="M305.31 130.76 Q309.78 130.52 310.27 121.03 Q309.74 125.94 305.31 130.76 Z" />
+      <path d="M303.48 133.06 Q306.44 136.41 314.17 130.88 Q310.00 133.52 303.48 133.06 Z" />
+      <path d="M300.52 133.06 Q299.76 137.47 308.90 140.06 Q304.23 138.45 300.52 133.06 Z" />
+      <path d="M298.69 130.76 Q294.76 132.91 298.44 141.67 Q296.79 137.01 298.69 130.76 Z" />
+      <path d="M299.34 127.88 Q295.21 126.15 290.66 134.49 Q293.27 130.30 299.34 127.88 Z" />
+    </g>
+    <circle cx="302" cy="130" r="3.4" fill="url(#gHub)" stroke="#2f2f2d" />
+    <circle cx="302" cy="130" r="1.1" fill="#17171a" />
   </>
 )
 
 /* centre housing between the two wheels */
 const TURBO_CENTRE = (
-  <rect x="288" y="106" width="28" height="10" rx="4" fill="#232323" stroke="#3f3f45" />
+  <>
+    <rect x="289" y="105" width="26" height="9" rx="3" fill="url(#gSteelV)" stroke="#2f2f2d" strokeWidth="0.8" />
+    <rect x="296" y="103" width="12" height="13" rx="2" fill="#2a2a2f" stroke="#55555c" strokeWidth="0.8" />
+  </>
 )
 
 /* charge pipe back to the intake side */
 const CHARGE_PIPE = (
-  <path
-    d="M284 130 C270 130 262 112 246 96"
-    stroke="#2e2e35"
-    strokeWidth="8"
-    fill="none"
-    strokeLinecap="round"
-  />
+  <>
+    <path d="M284 130 C270 130 262 112 246 96" stroke="#141417" strokeWidth="9.5" fill="none" strokeLinecap="round" />
+    <path d="M284 130 C270 130 262 112 246 96" stroke="#3d3d45" strokeWidth="7" fill="none" strokeLinecap="round" />
+    <path d="M283 128 C270.5 128 263 111 247.5 95" stroke="#f5f5f0" strokeOpacity="0.18" strokeWidth="1.3" fill="none" strokeLinecap="round" />
+  </>
 )
 
 /* downpipe: turbine outlet down to the converter inlet flange */
 const DOWNPIPE = (
   <>
-    <path d="M302 148 L302 172" stroke="#3a3a40" strokeWidth="10" strokeLinecap="butt" />
+    <rect x="297" y="147" width="10" height="26" fill="url(#gPipe)" />
     <path
       d="M302 148 L302 172"
-      stroke="#6b4a3c"
+      stroke="#c1502e"
       strokeWidth="10"
       strokeLinecap="butt"
       className="exhaust-glow"
@@ -377,41 +542,44 @@ const DOWNPIPE = (
 /* catalytic converter / mid-pipe can + cat-back out through the bay edge */
 const EXHAUST_CAN = (
   <g id="exhaust">
-    <rect x="292" y="168" width="20" height="6" rx="1" fill="#2c2c32" stroke="#48484f" strokeWidth="1" />
-    <path d="M302 174 L302 236" stroke="#1a1a1e" strokeWidth="22" strokeLinecap="butt" />
-    <path d="M302 174 L302 236" stroke="#2e2e34" strokeWidth="14" strokeLinecap="butt" />
+    {/* inlet flange, converter can with heat-shield ribs, outlet flange */}
+    <rect x="291" y="168" width="22" height="6" rx="1.5" fill="url(#gSteelV)" stroke="#2f2f2d" strokeWidth="0.8" />
+    <rect x="291" y="174" width="22" height="62" rx="4" fill="url(#gPipe)" stroke="#0a0a0c" strokeWidth="1" />
     <path
-      d="M302 174 L302 236"
-      stroke="#6b4a3c"
-      strokeWidth="14"
-      strokeLinecap="butt"
+      d="M302 176 L302 234"
+      stroke="#c1502e"
+      strokeWidth="18"
+      strokeLinecap="round"
       className="exhaust-glow"
       opacity="0.5"
     />
-    <g stroke="#45454d" strokeWidth="2">
-      <line x1="291" y1="186" x2="313" y2="186" />
-      <line x1="291" y1="199" x2="313" y2="199" />
-      <line x1="291" y1="212" x2="313" y2="212" />
-      <line x1="291" y1="225" x2="313" y2="225" />
+    <g stroke="#0a0a0c" strokeOpacity="0.7" strokeWidth="1.6">
+      <line x1="292" y1="186" x2="312" y2="186" />
+      <line x1="292" y1="199" x2="312" y2="199" />
+      <line x1="292" y1="212" x2="312" y2="212" />
+      <line x1="292" y1="225" x2="312" y2="225" />
     </g>
-    <rect x="292" y="236" width="20" height="6" rx="1" fill="#2c2c32" stroke="#48484f" strokeWidth="1" />
+    <g stroke="#f5f5f0" strokeOpacity="0.12" strokeWidth="0.8">
+      <line x1="292" y1="187.4" x2="312" y2="187.4" />
+      <line x1="292" y1="200.4" x2="312" y2="200.4" />
+      <line x1="292" y1="213.4" x2="312" y2="213.4" />
+      <line x1="292" y1="226.4" x2="312" y2="226.4" />
+    </g>
+    <rect x="291" y="236" width="22" height="6" rx="1.5" fill="url(#gSteelV)" stroke="#2f2f2d" strokeWidth="0.8" />
+    {/* cat-back */}
+    <path d="M302 242 L302 268 Q302 282 316 282 L334 282" stroke="#141417" strokeWidth="11.5" strokeLinecap="butt" fill="none" />
+    <path d="M302 242 L302 268 Q302 282 316 282 L334 282" stroke="#3d3d45" strokeWidth="9" strokeLinecap="butt" fill="none" />
     <path
       d="M302 242 L302 268 Q302 282 316 282 L334 282"
-      stroke="#3a3a40"
-      strokeWidth="10"
-      strokeLinecap="butt"
-      fill="none"
-    />
-    <path
-      d="M302 242 L302 268 Q302 282 316 282 L334 282"
-      stroke="#6b4a3c"
-      strokeWidth="10"
+      stroke="#c1502e"
+      strokeWidth="9"
       strokeLinecap="butt"
       className="exhaust-glow"
       opacity="0.5"
       fill="none"
     />
-    <rect x="326" y="276" width="8" height="12" rx="1" fill="#22222a" stroke="#48484f" strokeWidth="1" />
+    <path d="M299.6 243 L299.6 268 Q299.6 284.4 316 284.4" stroke="#f5f5f0" strokeOpacity="0.16" strokeWidth="1.2" fill="none" />
+    <rect x="326" y="275.5" width="8" height="13" rx="1.5" fill="url(#gSteelV)" stroke="#2f2f2d" strokeWidth="0.8" />
   </g>
 )
 
@@ -441,33 +609,51 @@ const BELT = (
 /* flywheel / crank pulley (behind the web) */
 const PULLEY = (
   <>
-    <circle cx="210" cy="228" r="56" fill="#0d0d0d" stroke="#2b2b2b" strokeWidth="2" />
-    <circle cx="210" cy="228" r="47" fill="none" stroke="#1d1d1d" strokeWidth="9" />
-    <g className="pulley-ticks">
-      <line x1="210" y1="181" x2="210" y2="190" stroke="#4a4a4a" strokeWidth="2" />
-      <line x1="210" y1="266" x2="210" y2="275" stroke="#4a4a4a" strokeWidth="2" />
-      <line x1="163" y1="228" x2="172" y2="228" stroke="#4a4a4a" strokeWidth="2" />
-      <line x1="248" y1="228" x2="257" y2="228" stroke="#4a4a4a" strokeWidth="2" />
-      <line x1="177" y1="195" x2="183" y2="201" stroke="#3a3a3a" strokeWidth="2" />
-      <line x1="237" y1="255" x2="243" y2="261" stroke="#3a3a3a" strokeWidth="2" />
-      <line x1="243" y1="195" x2="237" y2="201" stroke="#3a3a3a" strokeWidth="2" />
-      <line x1="183" y1="255" x2="177" y2="261" stroke="#3a3a3a" strokeWidth="2" />
+    <circle cx="210" cy="228" r="56" fill="url(#gFly)" stroke="#2f2f34" strokeWidth="1.5" />
+    {/* ring gear — a dashed stroke reads as teeth and costs one element */}
+    <circle cx="210" cy="228" r="54" fill="none" stroke="#45454c" strokeWidth="3" strokeDasharray="2.2 2.5" />
+    <circle cx="210" cy="228" r="49.5" fill="none" stroke="#000" strokeOpacity="0.55" strokeWidth="2" />
+    <g fill="#050506" stroke="#2c2c31" strokeWidth="1">
+      <circle cx="229.0" cy="195.1" r="5.2" />
+      <circle cx="248.0" cy="228.0" r="5.2" />
+      <circle cx="229.0" cy="260.9" r="5.2" />
+      <circle cx="191.0" cy="260.9" r="5.2" />
+      <circle cx="172.0" cy="228.0" r="5.2" />
+      <circle cx="191.0" cy="195.1" r="5.2" />
     </g>
-    <circle cx="210" cy="181" r="3.2" fill="#f59e0b" filter="url(#fBloom)" />
+    <g className="pulley-ticks">
+      <line x1="210" y1="181" x2="210" y2="188" stroke="#6a6a72" strokeWidth="1.6" />
+      <line x1="210" y1="268" x2="210" y2="275" stroke="#4a4a4a" strokeWidth="1.6" />
+      <line x1="163" y1="228" x2="170" y2="228" stroke="#4a4a4a" strokeWidth="1.6" />
+      <line x1="250" y1="228" x2="257" y2="228" stroke="#4a4a4a" strokeWidth="1.6" />
+    </g>
+    <circle cx="210" cy="181" r="2.6" fill="#f59e0b" filter="url(#fBloom)" />
   </>
 )
 
 /* crankshaft: counterweight + pin, all driven by one rotate() */
 const CRANK = (
   <>
-    <circle cx="210" cy="240" r="30" fill="#26262a" stroke="#3d3d42" />
-    <rect x="196" y="220" width="28" height="26" fill="#26262a" />
-    <circle cx="210" cy="240" r="7" fill="#131316" stroke="#45454b" />
-    <circle cx="198" cy="230" r="2.4" fill="#0d0d0f" />
-    <circle cx="222" cy="230" r="2.4" fill="#0d0d0f" />
-    <circle cx="198" cy="252" r="2.4" fill="#0d0d0f" />
-    <circle cx="222" cy="252" r="2.4" fill="#0d0d0f" />
-    <rect x="204" y="196" width="12" height="18" fill="#3a3a40" />
+    {/* one forging: throw up to the pin, fan-shaped counterweight below.
+        The pin stays at (210,200) and the journal at (210,228) — the
+        integrator's kinematics depend on both. */}
+    <path
+      d="M199 198 A11 11 0 0 1 221 198 L224 226 L240.8 242.4 A34 34 0 0 1 179.2 242.4 L196 226 Z"
+      fill="url(#gWeb)"
+      stroke="#5a5a62"
+      strokeWidth="0.9"
+      strokeLinejoin="round"
+    />
+    <path d="M200.5 198 A9.5 9.5 0 0 1 219.5 198" fill="none" stroke="#f5f5f0" strokeOpacity="0.22" strokeWidth="1" />
+    {/* balance drillings */}
+    <g fill="#08080a" stroke="#3a3a41" strokeWidth="0.8">
+      <circle cx="196" cy="249" r="2.6" />
+      <circle cx="210" cy="254" r="2.6" />
+      <circle cx="224" cy="249" r="2.6" />
+    </g>
+    {/* main journal */}
+    <circle cx="210" cy="228" r="9" fill="url(#gHub)" stroke="#2a2a2f" />
+    <circle cx="210" cy="228" r="3" fill="#0c0c0e" />
     <circle id="crankPin" cx="210" cy="200" r="7" fill="#f59e0b" filter="url(#fBloom)" />
   </>
 )
@@ -475,17 +661,27 @@ const CRANK = (
 /* con-rod: drawn along +x at exact length L, then rotated onto the pin */
 const ROD = (
   <>
+    {/* I-beam shank: polished flanks, recessed web */}
     <path
-      d="M0 -10 L96 -5.5 L96 5.5 L0 10 Z"
-      fill="url(#gRod)"
-      stroke="#6f6f6c"
-      strokeWidth="1"
+      d="M8 -9 L90 -5.2 L90 5.2 L8 9 Z"
+      fill="url(#gSteelV)"
+      stroke="#3f3f3c"
+      strokeWidth="0.8"
       strokeLinejoin="round"
     />
-    <circle cx="0" cy="0" r="12" fill="#8e8b83" stroke="#5f5d57" strokeWidth="1.5" />
-    <circle cx="0" cy="0" r="5" fill="#17171a" stroke="#4a4a4e" />
-    <circle cx="96" cy="0" r="7.5" fill="#a9a69e" stroke="#5f5d57" strokeWidth="1.5" />
-    <circle cx="96" cy="0" r="3" fill="#17171a" />
+    <path d="M20 -4.6 L80 -2.6 L80 2.6 L20 4.6 Z" fill="#000" opacity="0.3" />
+    <path d="M20 -4.6 L80 -2.6" stroke="#000" strokeOpacity="0.45" strokeWidth="0.8" fill="none" />
+    {/* big end is a RING, not a disc: the glowing crank pin shows through
+        its eye instead of being painted over */}
+    <circle cx="0" cy="0" r="8.6" fill="none" stroke="url(#gHub)" strokeWidth="7.4" />
+    <circle cx="0" cy="0" r="12.3" fill="none" stroke="#2f2f2d" strokeWidth="0.9" />
+    <circle cx="0" cy="0" r="5" fill="none" stroke="#1a1a1c" strokeWidth="1.4" />
+    {/* cap bolts */}
+    <rect x="-3.2" y="-15.4" width="6.4" height="4" rx="1" fill="#55554f" stroke="#2a2a28" strokeWidth="0.7" />
+    <rect x="-3.2" y="11.4" width="6.4" height="4" rx="1" fill="#55554f" stroke="#2a2a28" strokeWidth="0.7" />
+    {/* small end */}
+    <circle cx="96" cy="0" r="5.3" fill="none" stroke="url(#gHub)" strokeWidth="4.6" />
+    <circle cx="96" cy="0" r="7.6" fill="none" stroke="#2f2f2d" strokeWidth="0.9" />
   </>
 )
 
@@ -494,19 +690,30 @@ const ROD = (
    source, above the crown and below the skirt. */
 const PISTON_SKIRT = (
   <>
-    <rect x="-31" y="-34" width="62" height="46" rx="3" fill="url(#gPiston)" stroke="#6c6a64" />
-    <g stroke="#4a4843" strokeWidth="2">
-      <line x1="-30" y1="-27" x2="30" y2="-27" />
-      <line x1="-30" y1="-21" x2="30" y2="-21" />
-      <line x1="-30" y1="-15" x2="30" y2="-15" />
+    <rect x="-31" y="-34" width="62" height="46" rx="3" fill="url(#gSkirt)" stroke="#55534e" />
+    {/* slipper skirt: the lower corners are cut away, as on a real forged piston */}
+    <path d="M-31.5 12.5 L-31.5 0 Q-22 -3 -15 12.5 Z" fill="#131315" stroke="#55534e" strokeWidth="0.8" />
+    <path d="M31.5 12.5 L31.5 0 Q22 -3 15 12.5 Z" fill="#131315" stroke="#55534e" strokeWidth="0.8" />
+    {/* three ring grooves, each a dark groove with the ring's lit edge under it */}
+    <g>
+      <rect x="-31" y="-28.2" width="62" height="2.2" fill="#1d1d1c" />
+      <rect x="-31" y="-26" width="62" height="0.8" fill="#f5f2e8" opacity="0.55" />
+      <rect x="-31" y="-22.2" width="62" height="2.2" fill="#1d1d1c" />
+      <rect x="-31" y="-20" width="62" height="0.8" fill="#f5f2e8" opacity="0.55" />
+      <rect x="-31" y="-16.2" width="62" height="2.6" fill="#1d1d1c" />
+      <rect x="-31" y="-13.6" width="62" height="0.8" fill="#f5f2e8" opacity="0.4" />
     </g>
-    <rect x="-31" y="-34" width="62" height="8" fill="#d8d4c9" opacity="0.85" />
+    {/* crown land */}
+    <rect x="-31" y="-34" width="62" height="5" rx="2" fill="#efece2" opacity="0.9" />
+    <rect x="-28" y="-33.4" width="56" height="1" rx="0.5" fill="#fff" opacity="0.7" />
+    {/* pin boss */}
+    <circle cx="0" cy="0" r="9.5" fill="#000" opacity="0.22" />
   </>
 )
 
 const PISTON_PIN = (
   <>
-    <circle cx="0" cy="0" r="5.5" fill="#3b3b3f" stroke="#6a6a70" />
+    <circle cx="0" cy="0" r="5.5" fill="url(#gHub)" stroke="#2f2f2d" />
     <circle cx="0" cy="0" r="2" fill="#0e0e10" />
   </>
 )
@@ -514,8 +721,16 @@ const PISTON_PIN = (
 /* spark plug body + electrodes */
 const PLUG = (
   <>
-    <rect x="203" y="12" width="14" height="22" rx="2" fill="url(#gPlug)" stroke="#6f6d66" />
-    <rect x="206" y="2" width="8" height="12" rx="2" fill="#c9922f" stroke="#8a6420" />
+    {/* terminal, ribbed ceramic insulator, hex, thread, electrodes */}
+    <rect x="207" y="-1" width="6" height="6" rx="1.6" fill="#c9922f" stroke="#7a5718" strokeWidth="0.8" />
+    <rect x="205" y="4" width="10" height="15" rx="2.2" fill="url(#gPlug)" stroke="#6f6d66" strokeWidth="0.8" />
+    <g stroke="#8d8a80" strokeWidth="0.9">
+      <line x1="205.6" y1="8" x2="214.4" y2="8" />
+      <line x1="205.6" y1="11.5" x2="214.4" y2="11.5" />
+      <line x1="205.6" y1="15" x2="214.4" y2="15" />
+    </g>
+    <rect x="201.5" y="19" width="17" height="8" rx="1.2" fill="url(#gSteelV)" stroke="#2f2f2d" strokeWidth="0.8" />
+    <rect x="204.5" y="27" width="11" height="8" fill="#6f6d66" stroke="#2f2f2d" strokeWidth="0.8" />
     <rect x="205" y="34" width="3" height="16" fill="#9aa0a6" />
     <rect x="212" y="34" width="3" height="16" fill="#9aa0a6" />
     <rect x="207.4" y="46" width="1.6" height="5" fill="#c9922f" />
@@ -536,10 +751,21 @@ const SPARK = (
 /* distributor cap + HT lead — rotor turns at half crank speed (4-cyl) */
 const DISTRIBUTOR = (
   <>
-    <path d="M86 78 C120 26 176 8 206 8" fill="none" stroke="#1e1e20" strokeWidth="3.5" />
-    <path d="M150 62 L74 78 L150 96 Z" fill="#161618" stroke="#2f2f35" />
-    <rect x="70" y="70" width="32" height="34" rx="4" fill="#151517" stroke="#3d3d44" />
-    <circle cx="86" cy="87" r="15" fill="#1c1c1f" stroke="#3d3d44" strokeWidth="2" />
+    {/* HT lead: a dark jacket with a lit top edge, up and over to the plug */}
+    <path d="M86 78 C120 26 176 8 206 4" fill="none" stroke="#0c0c0e" strokeWidth="4.4" strokeLinecap="round" />
+    <path d="M86 78 C120 26 176 8 206 4" fill="none" stroke="#2c2c31" strokeWidth="2.6" strokeLinecap="round" />
+    <path d="M86 77 C120 25 176 7 206 3" fill="none" stroke="#f5f5f0" strokeOpacity="0.14" strokeWidth="0.8" />
+    <path d="M150 62 L74 78 L150 96 Z" fill="#131315" stroke="#2f2f35" />
+    <rect x="70" y="70" width="32" height="34" rx="5" fill="url(#gCast)" stroke="#4a4a52" />
+    <rect x="73" y="71.4" width="26" height="1.3" rx="0.65" fill="#f5f5f0" opacity="0.16" />
+    <circle cx="86" cy="87" r="15" fill="#0e0e10" stroke="#4a4a52" strokeWidth="1.6" />
+    {/* the four contact posts the rotor sweeps past */}
+    <g fill="#8d8a80">
+      <circle cx="86" cy="75.5" r="1.5" />
+      <circle cx="97.5" cy="87" r="1.5" />
+      <circle cx="86" cy="98.5" r="1.5" />
+      <circle cx="74.5" cy="87" r="1.5" />
+    </g>
   </>
 )
 
@@ -555,13 +781,19 @@ const PUFF = (
    so the crank circle and piston reference marks cannot be painted over. */
 const KINEMATICS_OVERLAY = (
   <svg id="ovlLayer" className="kinematics-overlay" viewBox="34 -6 300 322" aria-hidden="true">
-    <circle cx="210" cy="228" r="28" fill="none" stroke="#fb7185" strokeWidth="1.8" strokeDasharray="5 4" opacity="0.95" />
-    <line x1="210" y1="54" x2="210" y2="186" stroke="#a3e635" strokeWidth="1.8" strokeDasharray="7 5" opacity="0.85" />
-    <line x1="150" y1="70" x2="270" y2="70" stroke="#a3e635" strokeWidth="1.8" strokeDasharray="7 5" opacity="0.85" />
-    <line x1="150" y1="126" x2="270" y2="126" stroke="#a3e635" strokeWidth="1.8" strokeDasharray="7 5" opacity="0.85" />
-    <line x1="210" y1="228" x2="210" y2="200" stroke="#a3e635" strokeWidth="1.8" opacity="0.85" />
-    <text x="274" y="73" className="ovl">TDC</text>
-    <text x="274" y="129" className="ovl">BDC</text>
+    <circle cx="210" cy="228" r="28" fill="none" stroke="#f59e0b" strokeWidth="0.9" strokeDasharray="3 3.5" opacity="0.6" />
+    <line x1="210" y1="56" x2="210" y2="184" stroke="#f5f5f0" strokeWidth="0.7" strokeDasharray="1.5 4" opacity="0.32" />
+    <line x1="164" y1="70" x2="268" y2="70" stroke="#f5f5f0" strokeWidth="0.7" strokeDasharray="5 3" opacity="0.4" />
+    <line x1="164" y1="126" x2="268" y2="126" stroke="#f5f5f0" strokeWidth="0.7" strokeDasharray="5 3" opacity="0.4" />
+    {/* end ticks, like a dimension line */}
+    <g stroke="#f5f5f0" strokeWidth="0.9" opacity="0.6">
+      <line x1="268" y1="66.5" x2="268" y2="73.5" />
+      <line x1="268" y1="122.5" x2="268" y2="129.5" />
+      <line x1="164" y1="66.5" x2="164" y2="73.5" />
+      <line x1="164" y1="122.5" x2="164" y2="129.5" />
+    </g>
+    <text x="266" y="66.4" className="ovl" textAnchor="end">TDC</text>
+    <text x="266" y="122.4" className="ovl" textAnchor="end">BDC</text>
   </svg>
 )
 
@@ -663,41 +895,22 @@ export default function EngineMechanism({ className, hud, ref }: Props) {
           {TURBO_MANIFOLD}
           {/* turbine (hot side) */}
           <g id="turbineHousing">
-            <circle cx="302" cy="84" r="23" fill="#1c1a1a" stroke="#4a4038" strokeWidth="2" />
+            <circle cx="302" cy="84" r="23" fill="url(#gHot)" stroke="#5a4a40" strokeWidth="1.6" />
+            <circle cx="302" cy="84" r="19.4" fill="none" stroke="#000" strokeOpacity="0.5" strokeWidth="2" />
+            <path d="M283.5 76 A20.5 20.5 0 0 1 300 63.6" fill="none" stroke="#f5f5f0" strokeOpacity="0.2" strokeWidth="1.2" strokeLinecap="round" />
             <circle cx="302" cy="84" r="23" fill="url(#gHeatSide)" className="turbo-heat" opacity="0" />
             <g id="turbineWheel" ref={turbineWheel}>
-              <circle cx="302" cy="84" r="16.5" fill="#1a1a1a" stroke="#55555c" strokeWidth="1" />
-              <g stroke="#e8e4d8" strokeWidth="2.6" strokeLinecap="round">
-                <line x1="302" y1="70" x2="307" y2="85" />
-                <line x1="302" y1="98" x2="297" y2="83" />
-                <line x1="288" y1="84" x2="303" y2="79" />
-                <line x1="316" y1="84" x2="301" y2="89" />
-                <line x1="292" y1="74" x2="305" y2="88" />
-                <line x1="312" y1="74" x2="299" y2="88" />
-                <line x1="292" y1="94" x2="305" y2="80" />
-                <line x1="312" y1="94" x2="299" y2="80" />
-              </g>
-              <circle cx="302" cy="84" r="3.6" fill="#c9c6bd" stroke="#4a4a4e" />
+              {TURBINE_WHEEL}
             </g>
           </g>
           {TURBO_CENTRE}
           {/* compressor (cold side, spins ~3.05x the turbine) */}
           <g id="compressorHousing">
-            <circle cx="302" cy="130" r="18" fill="#1a1a1e" stroke="#3d3d44" strokeWidth="2" />
+            <circle cx="302" cy="130" r="18" fill="url(#gCold)" stroke="#5a5a62" strokeWidth="1.4" />
+            <circle cx="302" cy="130" r="15.2" fill="none" stroke="#000" strokeOpacity="0.45" strokeWidth="1.8" />
+            <path d="M287.6 123.6 A15.8 15.8 0 0 1 300.4 114.3" fill="none" stroke="#f5f5f0" strokeOpacity="0.28" strokeWidth="1.1" strokeLinecap="round" />
             <g id="compressorWheel" ref={compressorWheel}>
-              <circle cx="302" cy="130" r="13" fill="#1c1c20" stroke="#4e4e56" strokeWidth="1" />
-              <g stroke="#d8d4c9" strokeWidth="2.2" strokeLinecap="round">
-                <line x1="302" y1="119" x2="306" y2="131" />
-                <line x1="302" y1="141" x2="298" y2="129" />
-                <line x1="291" y1="130" x2="303" y2="126" />
-                <line x1="313" y1="130" x2="301" y2="134" />
-                <line x1="294" y1="122" x2="305" y2="133" />
-                <line x1="310" y1="122" x2="299" y2="133" />
-                <line x1="294" y1="138" x2="305" y2="127" />
-                <line x1="310" y1="138" x2="299" y2="127" />
-                <line x1="302" y1="141" x2="306" y2="129" />
-              </g>
-              <circle cx="302" cy="130" r="2.8" fill="#4a4a4e" />
+              {COMPRESSOR_WHEEL}
             </g>
             {CHARGE_PIPE}
           </g>

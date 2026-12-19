@@ -301,7 +301,10 @@ export function useEngineClip({ ctxRef, masterRef, enabled = true }: EngineClipO
   useEffect(() => {
     const bus = ensureClip()
     if (!bus) {
-      if (!warnedMissingRefs) {
+      // With sound off there is no context by design — only warn when one was
+      // expected. Unguarded, this fired on every single page load, because the
+      // first render always runs before the preference is seeded on.
+      if (enabled && !warnedMissingRefs) {
         warnedMissingRefs = true
         console.warn(
           'useEngineClip: no ctxRef/masterRef from useSound yet — the engine clip is silent until they are supplied.',

@@ -12,13 +12,21 @@ const STOPS = [
 export default function ProgressRail() {
   const progress = useScrollStore((s) => s.progress)
 
+  // The current stop is the last one the page has reached — exactly one at a
+  // time. A fixed window around each stop lit two neighbours at once where
+  // stops sit close together, and none at all across the long paint scene.
+  let activeIdx = 0
+  STOPS.forEach((stop, i) => {
+    if (progress >= stop.progress - 0.02) activeIdx = i
+  })
+
   return (
     <div className="progress-rail hidden-mobile" role="navigation" aria-label="Sections">
       <div className="rail-track" aria-hidden="true">
         <div className="rail-fill" style={{ height: `${progress * 100}%` }} />
       </div>
-      {STOPS.map((stop) => {
-        const active = progress >= stop.progress - 0.02 && progress < stop.progress + 0.1
+      {STOPS.map((stop, i) => {
+        const active = i === activeIdx
         return (
           <button
             key={stop.label}
@@ -26,7 +34,8 @@ export default function ProgressRail() {
             style={{ top: `${stop.progress * 100}%` }}
             onClick={() => scrollToProgress(stop.progress)}
             aria-label={`Go to ${stop.label}`}
-            title={stop.label}
+            aria-current={active ? 'true' : undefined}
+            data-label={stop.label}
           />
         )
       })}
