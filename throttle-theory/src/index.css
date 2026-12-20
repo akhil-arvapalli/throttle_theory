@@ -309,22 +309,146 @@ html {
   transform: translate(-50%, -50%) scale(var(--ts, 1));
 }
 
-.service-card-motion { will-change: transform, opacity; }
+/* ── the card as an object in the scene ──────────────────────────────
+   The video behind is a real 3D space, so a flat rectangle pasted on top of it
+   reads as a browser dialog. Each card is instead a glass panel standing IN
+   that space: turned toward the middle of the frame, floating, with its text
+   on layers in front of the glass that parallax as the panel moves.
+
+   The 3D chain is anchor (perspective) → motion → swing → float → panel, and
+   every link has to say preserve-3d or the browser flattens it and the depth
+   silently disappears. */
+.service-card-anchor { perspective: 1100px; }
+.service-card-motion,
+.service-card-swing,
+.service-card-float,
+.service-card-3d,
+.service-card-content { transform-style: preserve-3d; }
+
+.service-card-float { animation: card-float 7s ease-in-out infinite; }
+@keyframes card-float {
+  0%, 100% { transform: translate3d(0, -5px, 0); }
+  50% { transform: translate3d(0, 5px, 0); }
+}
+
+.service-card-3d {
+  --accent: #f59e0b;
+  --base-ry: 0deg;
+  position: relative;
+  display: grid;
+  transform:
+    rotateY(calc(var(--base-ry) + var(--scroll-ry, 0deg) + var(--tilt-y, 0deg)))
+    rotateX(var(--tilt-x, 0deg));
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* turned toward the subject in the middle of the frame */
+.service-card-anchor[data-position='left'] .service-card-3d { --base-ry: 13deg; }
+.service-card-anchor[data-position='right'] .service-card-3d { --base-ry: -13deg; }
+
+/* accent light spilling out from BEHIND the panel, onto the scene */
+.service-card-3d::before {
+  content: '';
+  position: absolute;
+  inset: 8% 4%;
+  transform: translateZ(-40px);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 58%, transparent), transparent);
+  filter: blur(30px);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* a second pane behind the first: seen at an angle, the gap between the two
+   is what makes the panel read as a slab with thickness rather than a sticker */
+.service-card-3d::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateZ(-16px);
+  border-radius: 11px;
+  background: rgba(4, 4, 6, 0.5);
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+  pointer-events: none;
+}
+
+.service-card-plate,
+.service-card-content { grid-area: 1 / 1; }
+
+/* icon badge floating in front of the top corner */
+.service-badge {
+  position: absolute;
+  top: -18px;
+  right: -16px;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  color: var(--accent);
+  background: linear-gradient(150deg, rgba(26, 26, 30, 0.96), rgba(8, 8, 10, 0.96));
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow:
+    0 14px 30px rgba(0, 0, 0, 0.6),
+    0 0 22px color-mix(in srgb, var(--accent) 38%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+}
+
+/* scene progress: a hairline that fills as the scroll moves through the card */
+.service-progress {
+  margin-top: 12px;
+  height: 2px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+.service-progress span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 45%, transparent), var(--accent));
+  box-shadow: 0 0 8px var(--accent);
+  transform-origin: left;
+  transform: scaleX(var(--scene, 0));
+}
+
+.service-card-plate .border-beam,
+.service-card-plate .service-card { height: 100%; }
 
 .service-card {
-  --accent: #f59e0b;
   position: relative;
-  background: linear-gradient(160deg, rgba(17, 17, 17, 0.88), rgba(8, 8, 8, 0.8));
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background:
+    linear-gradient(155deg, color-mix(in srgb, var(--accent) 9%, transparent), transparent 42%),
+    linear-gradient(160deg, rgba(20, 20, 22, 0.9), rgba(6, 6, 8, 0.84));
+  backdrop-filter: blur(16px) saturate(1.25);
+  -webkit-backdrop-filter: blur(16px) saturate(1.25);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 10px;
-  padding: 18px 20px;
   box-shadow:
-    0 24px 70px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    0 30px 80px rgba(0, 0, 0, 0.6),
+    0 0 0 1px color-mix(in srgb, var(--accent) 14%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -24px 40px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
 }
-.service-card > * { position: relative; z-index: 1; }
+/* a slow sheen crossing the glass, so the surface reads as reflective */
+.service-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.07) 50%, transparent 62%);
+  transform: translateX(-120%);
+  animation: card-sheen 6.5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes card-sheen {
+  0%, 55% { transform: translateX(-120%); }
+  85%, 100% { transform: translateX(120%); }
+}
+.service-card-3d:hover .spotlight-card::before { opacity: 1; }
+
+.service-card-content {
+  position: relative;
+  padding: 18px 20px;
+}
 
 .service-top {
   display: flex;
@@ -384,7 +508,7 @@ html {
 .service-items li {
   font-family: 'IBM Plex Sans', system-ui, sans-serif;
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.7);
   padding: 2.5px 0;
   display: flex;
   align-items: center;
@@ -397,9 +521,10 @@ html {
   position: absolute;
   width: 13px;
   height: 13px;
-  opacity: 0.6;
+  opacity: 0.75;
   pointer-events: none;
   z-index: 2;
+  transform: translateZ(56px);
 }
 .service-corner-tl {
   top: 7px;
@@ -423,6 +548,16 @@ html {
   overflow: visible;
   pointer-events: none;
   transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+/* the hotspot the card is pointing at pings like a radar return */
+.hotspot-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hotspot-ping 1.9s ease-out infinite;
+}
+@keyframes hotspot-ping {
+  0% { transform: scale(1); opacity: 0.9; }
+  100% { transform: scale(4.2); opacity: 0; }
 }
 /* Hidden cards keep rendering (for exit animations) — their markers must not */
 .service-card-anchor[aria-hidden='true'] .service-connector {
@@ -957,7 +1092,14 @@ html {
   }
   .service-card-anchor[data-position='right'],
   .service-card-anchor[data-position='left'] { left: 14px; right: 14px; }
-  .service-card { padding: 13px 15px; }
+  .service-card-content { padding: 13px 15px; }
+  /* A bottom sheet on a phone: it spans the screen, so turning it in 3D
+     would only clip its far edge and shrink the text. Depth stays, tilt goes. */
+  .service-card-anchor[data-position='left'] .service-card-3d,
+  .service-card-anchor[data-position='right'] .service-card-3d { --base-ry: 0deg; }
+  .service-card-float { animation: none; }
+  .service-badge { top: 10px; right: 12px; width: 32px; height: 32px; border-radius: 8px; }
+  .service-badge svg { width: 16px; height: 16px; }
   /* fluid from the base rule — no override */
   .service-description { font-size: 12px; margin: 6px 0 8px; }
   .service-items li { font-size: 11.5px; padding: 1.5px 0; }
@@ -1149,6 +1291,10 @@ html {
   .navbar-kicked .navbar-logo svg { animation: none; }
   .odo-strip { transition: none; }
   .rail-dot::before { transition: none; }
+  .service-card-float,
+  .service-card::after,
+  .hotspot-ring { animation: none; }
+  .service-card-3d { transition: none; }
   /* The footer hand-off should be a cut, not a fade */
   .final-cta { transition: none; }
   .sound-toggle,

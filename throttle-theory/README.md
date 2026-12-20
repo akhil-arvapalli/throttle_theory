@@ -9,6 +9,8 @@ position, with scene-synced service cards, engine audio, and a booking CTA.
 - React 19 + TypeScript + Vite
 - Tailwind CSS v4, framer-motion, zustand
 - Canvas frame scrubber (no video player — frames stream in progressively)
+- three.js for the loader's 3D engine (lazy-loaded; falls back to the 2D SVG
+  engine under reduced motion, without WebGL, or if the chunk fails to load)
 
 ## Develop
 

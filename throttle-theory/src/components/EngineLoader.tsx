@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { useScrollStore } from '../hooks/useScrollProgress'
 import { useSound } from '../hooks/useSound'
 import { TOTAL_FRAMES } from '../config/video'
@@ -8,6 +8,8 @@ import LoaderChrome from './loader/LoaderChrome'
 import type { LoaderChromeHandle } from './loader/LoaderChrome'
 import EngineMechanism from './loader/EngineMechanism'
 import type { EngineMechanismHandle } from './loader/EngineMechanism'
+import type { Engine3DHandle } from './loader/engine3d/Engine3D'
+import Engine3DBoundary from './loader/engine3d/Engine3DBoundary'
 import {
   GEO,
   IDLE,
@@ -60,6 +62,30 @@ const simDuration = introSeen ? SIM_DUR_REPEAT : SIM_DUR
 
 /** Floor before the reveal may fire, independent of the scripted curve. */
 const MIN_DISPLAY = 1.6
+
+/* The 3D engine pulls in three.js, so it is its own chunk: the loader's shell,
+   tach and boot log paint immediately and the engine joins them a moment
+   later, instead of the whole first screen waiting on a WebGL library. */
+const Engine3D = lazy(() => import('./loader/engine3d/Engine3D'))
+
+/**
+ * Whether this browser has REAL (GPU-backed) WebGL. `failIfMajorPerformanceCaveat`
+ * makes context creation fail on a software renderer — no GPU, acceleration
+ * switched off, a locked-down VM. Those can technically draw the 3D engine,
+ * but at a few frames a second, which turned an 8-second intro into 17.
+ * They get the 2D engine instead, and never download the 3D chunk at all.
+ */
+function hasFastWebGL(): boolean {
+  try {
+    const canvas = document.createElement('canvas')
+    const gl = canvas.getContext('webgl2', { failIfMajorPerformanceCaveat: true })
+    if (!gl) return false
+    gl.getExtension('WEBGL_lose_context')?.loseContext()
+    return true
+  } catch {
+    return false
+  }
+}
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' &&
@@ -198,6 +224,20 @@ export default function EngineLoader() {
 
   const chromeRef = useRef<LoaderChromeHandle>(null)
   const mechRef = useRef<EngineMechanismHandle>(null)
+  const engine3dRef = useRef<Engine3DHandle>(null)
+
+  /* Which engine is on stage. The 3D one is the default; the 2D drawing is the
+     fallback for reduced motion (it renders as a still), for a browser with no
+     GPU-backed WebGL, for a device that turns out too slow to draw it, for a
+     lost context, and for a 3D chunk that failed to download.
+     There is deliberately no "too slow" timeout: on a slow connection the
+     stage simply stays empty a little longer and the engine fades in when it
+     arrives, which beats swapping one engine for another mid-intro. */
+  const [engineMode, setEngineMode] = useState<'3d' | '2d'>(() =>
+    prefersReducedMotion() || !hasFastWebGL() ? '2d' : '3d'
+  )
+  const on3dReady = useCallback(() => {}, [])
+  const on3dError = useCallback(() => setEngineMode('2d'), [])
   const shellRef = useRef<HTMLDivElement>(null)
   const ticksRef = useRef<string>('')
 
@@ -374,10 +414,20 @@ export default function EngineLoader() {
 
     const step = (now: number) => {
       raf = requestAnimationFrame(step)
-      const dt = Math.min(0.05, (now - prev) / 1000 || 0)
+      const elapsed = (now - prev) / 1000 || 0
       prev = now
-      A.t += dt
-      A.phaseT += dt
+      /* Two clocks, on purpose.
+         `dt` is the PHYSICS step, capped at 50ms so one long frame cannot fling
+         the crank half a turn.
+         `tick` is the SCRIPT's clock — phases, the progress curve, the lift —
+         and it follows real time down to 4fps. It used to share the 50ms cap,
+         so on any device drawing below 20fps the whole intro ran in slow
+         motion and took two or three times as long to get out of the way.
+         The 250ms ceiling still stops a backgrounded tab fast-forwarding. */
+      const dt = Math.min(0.05, elapsed)
+      const tick = Math.min(0.25, elapsed)
+      A.t += tick
+      A.phaseT += tick
 
       /* rpm — first-order lag onto the phase target, frame-rate independent */
       if (!isReduced) {
@@ -444,16 +494,34 @@ export default function EngineLoader() {
     }
 
     const paint = (A: Anim, dt: number, isReduced: boolean) => {
+      // `m` is null while the 3D engine is on stage — the HUD below still runs.
       const m = mechRef.current
       const h = chromeRef.current
-      if (!m || !h) return
+      if (!h) return
 
       const th = A.theta
       const deg = (th * 180) / Math.PI
       const norm = clamp(A.rpm / REDLINE, 0, 1)
 
-      /* ── mechanism ── */
+      /* Boost is engine state, not drawing: the HUD readout and the 3D engine's
+         glowing headers need it whichever engine is on stage. */
       if (!isReduced) {
+        A.boost += (clamp(norm * 2.0, 0, 1) - A.boost) * (1 - Math.exp(-dt / 0.13))
+      }
+
+      /* ── 3D engine: one call, same theta and rpm as everything else ── */
+      engine3dRef.current?.frame({
+        theta: th,
+        rpm: A.rpm,
+        dt,
+        t: A.t,
+        boost: A.boost,
+        shake: A.shake,
+        phase: phaseRef.current,
+      })
+
+      /* ── 2D mechanism (fallback) ── */
+      if (m && !isReduced) {
         const pin = pinAt(th)
         const py = pistonPinY(th)
         const rodDeg = (Math.atan2(py - pin.y, GEO.CX - pin.x) * 180) / Math.PI
@@ -480,13 +548,12 @@ export default function EngineLoader() {
 
         /* turbo — turbine off exhaust energy, compressor off the shaft, so the
            3.05:1 ratio is directly visible. Heat follows LOAD, not speed. */
-        A.boost += (clamp(norm * 2.0, 0, 1) - A.boost) * (1 - Math.exp(-dt / 0.13))
         A.turbine += (6 + A.boost * 210) * dt
         A.compressor += (6 + A.boost * 210) * 3.05 * dt
         m.turbineWheel?.setAttribute('transform', `rotate(${(A.turbine % 360).toFixed(2)} 302 84)`)
         m.compressorWheel?.setAttribute('transform', `rotate(${(A.compressor % 360).toFixed(2)} 302 130)`)
         m.butterfly?.setAttribute('transform', `rotate(${(-8 + clamp(A.rpm / 4200, 0, 1) * 74).toFixed(1)} 106 43)`)
-      } else {
+      } else if (m) {
         const pin = pinAt(0)
         const py = pistonPinY(0)
         const rodDeg = (Math.atan2(py - pin.y, GEO.CX - pin.x) * 180) / Math.PI
@@ -528,7 +595,7 @@ export default function EngineLoader() {
          writing them to an ancestor is silently discarded, which freezes the
          bloom, the belt teeth, the intake chevrons and the exhaust glow at
          their default values. */
-      const root = m.root
+      const root = m?.root
       if (root) {
         root.style.setProperty('--heat', (norm * 1.15).toFixed(3))
         root.style.setProperty('--rev', clamp(A.rpm / IDLE, 0.02, 6).toFixed(3))
@@ -622,9 +689,24 @@ export default function EngineLoader() {
      re-announced continuously. The loading announcement lives in the dedicated
      #srStatus node rendered by LoaderChrome instead. */
   return (
-    <div id="loader" ref={shellRef} className={`loader${fading ? ' lifting' : ''}`} aria-busy={!gone}>
+    <div
+      id="loader"
+      ref={shellRef}
+      className={`loader${fading ? ' lifting' : ''}`}
+      data-engine={engineMode}
+      aria-busy={!gone}
+    >
+      {/* The 3D engine is a full-bleed layer under the chrome, not a child of
+          its camera slot — it is the scene, and the HUD is laid over it. */}
+      {engineMode === '3d' && (
+        <Engine3DBoundary onError={on3dError}>
+          <Suspense fallback={null}>
+            <Engine3D ref={engine3dRef} onReady={on3dReady} onError={on3dError} />
+          </Suspense>
+        </Engine3DBoundary>
+      )}
       <LoaderChrome ref={chromeRef}>
-        <EngineMechanism ref={mechRef} className="loader-engine" />
+        {engineMode === '2d' && <EngineMechanism ref={mechRef} className="loader-engine" />}
       </LoaderChrome>
     </div>
   )

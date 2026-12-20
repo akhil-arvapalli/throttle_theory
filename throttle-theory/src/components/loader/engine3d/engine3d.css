@@ -1,0 +1,29 @@
+/* The 3D engine's canvas is the whole loader, sitting UNDER the chrome: the
+   wordmark, tach, boot log and progress bar are laid over it, and the loader's
+   own vignette and scanlines fall across it like everything else. The camera
+   frames the engine into the band between the wordmark and the HUD. */
+.engine3d {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Fades in once the first frame has actually been drawn. */
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.engine3d[data-ready='true'] { opacity: 1; }
+.engine3d canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .engine3d { transition: none; }
+}
+
+/* With the 3D engine filling the middle of the screen, the phase word moves up
+   under the wordmark — left where it was, it printed across the crankcase. */
+#loader[data-engine='3d'] .phase-tag { order: 1; margin-top: 2px; }
+#loader[data-engine='3d'] .camera { order: 2; }
